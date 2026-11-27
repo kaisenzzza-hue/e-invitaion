@@ -8,7 +8,7 @@ interface ScrollCanvasSequenceProps {
 }
 
 const TOTAL_FRAMES = 193;
-const FRAME_PREFIX = '/frames-transparent/scroll-';
+const FRAME_PREFIX = `${import.meta.env.BASE_URL}frames-transparent/scroll-`;
 
 export const ScrollCanvasSequence: React.FC<ScrollCanvasSequenceProps> = ({
   totalFrames = TOTAL_FRAMES,

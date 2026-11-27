@@ -96,13 +96,25 @@ Every time a guest confirms attendance, it will instantly add a new row in your 
 
 ---
 
-## 🚢 Production Deployment
+## 🚢 Deploying to GitHub Pages (Automated CI/CD)
 
-To build for production:
-```bash
-npm run build
-```
-Deploy the generated `dist/` directory directly to:
-- **Vercel**: Run `npx vercel`
-- **Netlify**: Drag & drop the `dist/` folder or connect your Git repo
-- **Cloudflare Pages / GitHub Pages**: Free zero-cost static hosting
+This repository includes a ready-to-deploy **GitHub Actions workflow** (`.github/workflows/deploy.yml`) that automatically builds and deploys your invitation whenever changes are pushed to `main`.
+
+### One-Time Setup in GitHub:
+1. Go to your repository on GitHub: `https://github.com/kaisenzzza-hue/e-invitaion`
+2. Click **Settings** (top right tab)
+3. In the left sidebar, click **Pages**
+4. Under **Build and deployment** -> **Source**, select **GitHub Actions**
+5. Push your commits to `main`:
+   ```bash
+   git add .
+   git commit -m "Configure GitHub Pages deployment"
+   git push origin main
+   ```
+6. The action will run automatically and deploy your site to:
+   👉 **https://kaisenzzza-hue.github.io/e-invitaion/**
+
+### Alternative Hosting Options:
+- **Vercel**: Run `npx vercel` or connect repository (automatic)
+- **Netlify**: Connect your GitHub repository or drag-and-drop `dist/`
+- **Cloudflare Pages**: Connect repo, set build command to `npm run build` and output directory to `dist`

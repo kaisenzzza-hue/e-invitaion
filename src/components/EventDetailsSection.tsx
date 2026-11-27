@@ -77,25 +77,25 @@ export const EventDetailsSection: React.FC<EventDetailsSectionProps> = ({ config
         {/* Day */}
         <div className="flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-royal-950/80 border border-gold-400/30 backdrop-blur-md shadow-lg">
           <span className="text-xs text-gold-400/80 font-khmer">ថ្ងៃ</span>
-          <span className="text-sm sm:text-base font-khmer font-bold text-gold-100 mt-1">សុក្រ</span>
+          <span className="text-sm sm:text-base font-khmer font-bold text-gold-100 mt-1">សៅរ៍</span>
         </div>
 
         {/* Date */}
         <div className="flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-royal-950/80 border border-gold-400/30 backdrop-blur-md shadow-lg">
           <span className="text-xs text-gold-400/80 font-khmer">ទី</span>
-          <span className="text-xl sm:text-2xl font-khmer font-bold text-gold-100 mt-1">២០</span>
+          <span className="text-xl sm:text-2xl font-khmer font-bold text-gold-100 mt-1">១៥</span>
         </div>
 
         {/* Month */}
         <div className="flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-royal-950/80 border border-gold-400/30 backdrop-blur-md shadow-lg">
           <span className="text-xs text-gold-400/80 font-khmer">ខែ</span>
-          <span className="text-sm sm:text-base font-khmer font-bold text-gold-100 mt-1">វិច្ឆិកា</span>
+          <span className="text-sm sm:text-base font-khmer font-bold text-gold-100 mt-1">ឧសភា</span>
         </div>
 
         {/* Year */}
         <div className="flex flex-col items-center justify-center py-3 px-2 rounded-2xl bg-royal-950/80 border border-gold-400/30 backdrop-blur-md shadow-lg">
           <span className="text-xs text-gold-400/80 font-khmer">ឆ្នាំ</span>
-          <span className="text-sm sm:text-base font-khmer font-bold text-gold-100 mt-1">២០២៦</span>
+          <span className="text-sm sm:text-base font-khmer font-bold text-gold-100 mt-1">២០២៧</span>
         </div>
       </motion.div>
 

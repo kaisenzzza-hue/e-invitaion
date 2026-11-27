@@ -9,7 +9,7 @@ interface ScrollModalProps {
 }
 
 const TOTAL_FRAMES = 193;
-const FRAME_PREFIX = '/frames-transparent/scroll-';
+const FRAME_PREFIX = `${import.meta.env.BASE_URL}frames-transparent/scroll-`;
 
 export const ScrollModal: React.FC<ScrollModalProps> = ({
   isOpen,

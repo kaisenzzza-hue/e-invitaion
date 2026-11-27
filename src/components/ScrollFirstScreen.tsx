@@ -12,7 +12,7 @@ interface ScrollFirstScreenProps {
 }
 
 const TOTAL_FRAMES = 193;
-const FRAME_PREFIX = '/frames-transparent/scroll-';
+const FRAME_PREFIX = `${import.meta.env.BASE_URL}frames-transparent/scroll-`;
 
 export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
   config,
@@ -41,57 +41,54 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     offset: ['start start', 'end end'],
   });
 
-  // 2. SPRING PHYSICS SMOOTHING (Eliminates mouse wheel steps & trackpad jitter)
+  // 2. SPRING PHYSICS SMOOTHING
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 65,
-    damping: 24,
+    stiffness: 70,
+    damping: 26,
     mass: 0.45,
     restDelta: 0.0001,
   });
 
-  // Sync state for bottom indicator
   useEffect(() => {
     return smoothProgress.on('change', (latest) => {
       setCurrentProgress(latest);
     });
   }, [smoothProgress]);
 
-  // 3. PARALLAX TRANSFORMATIONS DERIVED FROM SILKY SPRING PROGRESS
-  // LAYER A: Scroll Canvas (Gently scales down, drifts upward, and fades into subtle background parchment)
-  const scrollCanvasScale = useTransform(smoothProgress, [0.48, 0.88], [1, 0.84]);
-  const scrollCanvasOpacity = useTransform(smoothProgress, [0.50, 0.88], [1, 0.14]);
-  const scrollCanvasY = useTransform(smoothProgress, [0.48, 0.88], [0, -65]);
+  // 3. FULL-SCREEN PARALLAX TRANSFORMS
+  // Phase 1 (0.00 - 0.45): Unroll frames 1 -> 193
+  // Phase 2 (0.45 - 0.72): Full Screen Parallax Wipe (Page 1 glides up & dissolves, Page 2 slides up to full screen)
+  // Phase 3 (0.72 - 1.00): Page 2 locked in as Full Screen Viewport
 
-  // LAYER B: First Screen Top Header (Gently glides out)
-  const screen1HeaderOpacity = useTransform(smoothProgress, [0.46, 0.68], [1, 0]);
-  const screen1HeaderY = useTransform(smoothProgress, [0.46, 0.68], [0, -35]);
+  // PAGE 1 (Full Screen) Exit
+  const page1Y = useTransform(smoothProgress, [0.45, 0.70], ['0%', '-25%']);
+  const page1Opacity = useTransform(smoothProgress, [0.45, 0.62], [1, 0]);
+  const page1Scale = useTransform(smoothProgress, [0.45, 0.70], [1, 0.92]);
 
-  // LAYER C: Screen 2 (Event Details: Couple Names, 4 Date Cards, Lunar Calendar)
-  // Elevates up with smooth inertia and fades in gracefully
-  const screen2Opacity = useTransform(smoothProgress, [0.55, 0.84], [0, 1]);
-  const screen2Y = useTransform(smoothProgress, [0.52, 0.88], [150, 0]);
-  const screen2Scale = useTransform(smoothProgress, [0.55, 0.88], [0.93, 1]);
+  // PAGE 2 (Full Screen) Entrance
+  const page2Y = useTransform(smoothProgress, [0.48, 0.72], ['100%', '0%']);
+  const page2Opacity = useTransform(smoothProgress, [0.48, 0.68], [0, 1]);
+  const page2Scale = useTransform(smoothProgress, [0.48, 0.72], [0.95, 1]);
 
-  // LAYER D: Ambient Warm Gold Glow (Expands outward creating deep atmospheric depth)
-  const bgGlowScale = useTransform(smoothProgress, [0.40, 0.90], [1, 1.55]);
-  const bgGlowOpacity = useTransform(smoothProgress, [0.40, 0.90], [0.14, 0.32]);
+  // Ambient Glow Expansion
+  const bgGlowScale = useTransform(smoothProgress, [0.40, 0.80], [1, 1.5]);
+  const bgGlowOpacity = useTransform(smoothProgress, [0.40, 0.80], [0.15, 0.3]);
 
   const toggleLanguage = () => {
     setLang((prev) => (prev === 'kh' ? 'en' : 'kh'));
   };
 
+  const scrollToPage2 = () => {
+    const container = containerRef.current;
+    if (container) {
+      const targetY = container.offsetTop + container.offsetHeight * 0.78;
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+  };
+
   const menuItems = [
     { label: lang === 'kh' ? 'ទំព័រដើម (ធៀបការបាលី)' : 'Home (Royal Scroll)', action: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
-    {
-      label: lang === 'kh' ? 'ព័ត៌មានមង្គលការ' : 'Event Details',
-      action: () => {
-        const container = containerRef.current;
-        if (container) {
-          const targetY = container.offsetTop + (container.offsetHeight * 0.86);
-          window.scrollTo({ top: targetY, behavior: 'smooth' });
-        }
-      }
-    },
+    { label: lang === 'kh' ? 'ព័ត៌មានមង្គលការ (Full Screen)' : 'Event Details', action: scrollToPage2 },
     { label: lang === 'kh' ? 'រាប់ថយក្រោយ' : 'Countdown', href: '#countdown' },
     { label: lang === 'kh' ? 'កម្មវិធីមង្គលការ' : 'Schedule', href: '#timeline' },
     { label: lang === 'kh' ? 'ទីតាំងកម្មវិធី' : 'Location', href: '#location' },
@@ -214,7 +211,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     };
   }, [handleResize, drawFrame]);
 
-  // 4. CONTINUOUS FRAME LERP LOOP (Liquid-smooth frame scrubbing at 60/120 FPS)
+  // 4. CONTINUOUS FRAME LERP LOOP FOR PAGE 1 (Unrolls completely in first 45% of scroll)
   useEffect(() => {
     let rafId: number;
     let targetFrame = 1;
@@ -222,8 +219,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
 
     const unsubscribe = smoothProgress.on('change', (val) => {
       if (isAutoPlaying) return;
-      // Phase 1 (0 to 0.52): scrubs frames 1 to 193
-      const unrollProgress = Math.min(val / 0.52, 1);
+      const unrollProgress = Math.min(val / 0.45, 1);
       targetFrame = Math.min(
         Math.max(Math.floor(unrollProgress * (TOTAL_FRAMES - 1)) + 1, 1),
         TOTAL_FRAMES
@@ -234,7 +230,6 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
       if (!isAutoPlaying) {
         const diff = targetFrame - currentFrameFloat;
         if (Math.abs(diff) > 0.05) {
-          // 0.22 lerp easing factor glides between frame numbers smoothly
           currentFrameFloat += diff * 0.22;
           const frameToDraw = Math.min(Math.max(Math.round(currentFrameFloat), 1), TOTAL_FRAMES);
           if (frameToDraw !== currentFrameRef.current) {
@@ -270,7 +265,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
 
     let lastTime = performance.now();
-    const fpsInterval = 1000 / 60; // 60 FPS smooth unroll
+    const fpsInterval = 1000 / 60;
 
     const loop = (currentTime: number) => {
       const elapsed = currentTime - lastTime;
@@ -286,7 +281,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
           if (container) {
             const totalScrollable = container.offsetHeight - window.innerHeight;
             if (totalScrollable > 0) {
-              const targetScrollY = container.offsetTop + ((next / TOTAL_FRAMES) * 0.52) * totalScrollable;
+              const targetScrollY = container.offsetTop + ((next / TOTAL_FRAMES) * 0.45) * totalScrollable;
               window.scrollTo({ top: targetScrollY, behavior: 'instant' });
             }
           }
@@ -303,18 +298,19 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     animFrameIdRef.current = requestAnimationFrame(loop);
   };
 
-  const isTransitioningToScreen2 = currentProgress >= 0.52;
+  const isPage2Active = currentProgress >= 0.55;
+  const isPage1Visible = currentProgress < 0.65;
 
   return (
     <div
       id="parallax-showcase"
       ref={containerRef}
-      className="relative w-full h-[350vh]"
+      className="relative w-full h-[330vh]"
     >
-      {/* STICKY VIEWPORT WITH PARALLAX DEPTH LAYERS */}
-      <section className="sticky top-0 w-full h-screen flex flex-col justify-between overflow-hidden bg-[#070b14] select-none">
+      {/* STICKY FULL-SCREEN VIEWPORT CONTAINER */}
+      <div className="sticky top-0 w-full h-screen min-h-[100dvh] overflow-hidden bg-[#070b14] select-none flex flex-col justify-between">
         
-        {/* PARALLAX BACKGROUND LAYER */}
+        {/* PARALLAX AMBIENT BACKGROUND */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-b from-[#060911] via-[#0b101d] to-[#060a12]" />
           
@@ -323,15 +319,15 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
               scale: bgGlowScale,
               opacity: bgGlowOpacity,
             }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[750px] h-[520px] sm:h-[750px] bg-gradient-to-r from-gold-500/22 via-gold-400/12 to-transparent rounded-full blur-[140px] transform-gpu will-change-transform"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[800px] h-[520px] sm:h-[800px] bg-gradient-to-r from-gold-500/22 via-gold-400/12 to-transparent rounded-full blur-[140px] transform-gpu will-change-transform"
           />
           
           <div className="absolute top-6 left-6 w-12 sm:w-16 h-12 sm:h-16 border-t-2 border-l-2 border-gold-400/20 rounded-tl-xl" />
           <div className="absolute top-6 right-6 w-12 sm:w-16 h-12 sm:h-16 border-t-2 border-r-2 border-gold-400/20 rounded-tr-xl" />
         </div>
 
-        {/* TOP BAR */}
-        <header className="relative z-30 flex items-center justify-between px-4 sm:px-8 py-3 sm:py-4">
+        {/* PERSISTENT TOP NAVIGATION BAR */}
+        <header className="relative z-40 flex items-center justify-between px-4 sm:px-8 py-3 sm:py-4">
           <div className="flex items-center gap-3">
             <button
               onClick={onToggleMusic}
@@ -442,173 +438,192 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
           )}
         </AnimatePresence>
 
-        {/* PARALLAX STAGE (Screen 1 Scroll Canvas + Screen 2 Event Details) */}
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 max-w-2xl mx-auto w-full my-auto overflow-hidden">
+        {/* FULL SCREEN STAGE: TWO FULL-SCREEN SLIDES */}
+        <div className="relative flex-1 w-full h-full overflow-hidden">
           
-          {/* SCREEN 1: HEADER TITLE (Fades out gently with spring smoothing) */}
+          {/* ============================================================== */}
+          {/* SLIDE 1: FULL SCREEN SCROLL INVITATION                         */}
+          {/* ============================================================== */}
           <motion.div
             style={{
-              opacity: screen1HeaderOpacity,
-              y: screen1HeaderY,
+              y: page1Y,
+              opacity: page1Opacity,
+              scale: page1Scale,
+              display: isPage1Visible ? 'flex' : 'none',
+              pointerEvents: isPage1Visible ? 'auto' : 'none',
             }}
-            className="text-center mb-1 absolute top-4 left-0 right-0 z-20 pointer-events-none transform-gpu will-change-transform"
+            className="absolute inset-0 w-full h-full flex flex-col items-center justify-between px-4 pb-12 sm:pb-16 z-20 transform-gpu will-change-transform"
           >
-            {guestName && (
-              <div className="mb-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-200 text-xs font-khmer backdrop-blur-md shadow-md">
-                <span>{lang === 'kh' ? 'សូមគោរពអញ្ជើញ' : 'Cordially Invited:'} <strong>{decodeURIComponent(guestName)}</strong></span>
-              </div>
-            )}
-            <h1 className="font-moul text-lg sm:text-2xl text-gold-gradient tracking-wide leading-relaxed drop-shadow">
-              {event.khmerTitle}
-            </h1>
-            <p className="font-serif italic text-xs text-gold-300/80 tracking-wider">
-              {event.title}
-            </p>
-          </motion.div>
-
-          {/* SCREEN 1: FLOATING PARALLAX SCROLL CANVAS */}
-          <motion.div
-            style={{
-              scale: scrollCanvasScale,
-              opacity: scrollCanvasOpacity,
-              y: scrollCanvasY,
-            }}
-            animate={
-              !isTransitioningToScreen2
-                ? { y: [0, -8, 0] }
-                : undefined
-            }
-            transition={
-              !isTransitioningToScreen2
-                ? { duration: 3.8, repeat: Infinity, ease: 'easeInOut' }
-                : undefined
-            }
-            onClick={handleScrollClick}
-            className="relative w-full h-[62vh] sm:h-[68vh] max-h-[750px] flex items-center justify-center my-1 cursor-pointer group transform-gpu will-change-transform"
-          >
-            <canvas
-              ref={canvasRef}
-              className="w-full h-full object-contain filter drop-shadow-[0_25px_45px_rgba(0,0,0,0.88)] group-hover:brightness-105 transition-all"
-            />
-
-            {/* Initial Buffer Loading Spinner */}
-            {loadedCount < 5 && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm rounded-2xl">
-                <div className="w-8 h-8 border-2 border-gold-400 border-t-transparent rounded-full animate-spin mb-3" />
-                <p className="text-xs text-gold-300 font-khmer tracking-wider">
-                  កំពុងរៀបចំធៀបការបាលី...
-                </p>
-              </div>
-            )}
-          </motion.div>
-
-          {/* SCREEN 2: PARALLAX EVENT DETAILS (Liquid-smooth elevation & fade-in) */}
-          <motion.div
-            style={{
-              opacity: screen2Opacity,
-              y: screen2Y,
-              scale: screen2Scale,
-              pointerEvents: isTransitioningToScreen2 ? 'auto' : 'none',
-            }}
-            className="absolute inset-x-4 flex flex-col items-center justify-center text-center z-20 transform-gpu will-change-transform"
-          >
-            {/* Golden Divider */}
-            <div className="flex items-center justify-center gap-3 mb-3 text-gold-500/60">
-              <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-r from-transparent to-gold-400/50" />
-              <Heart className="w-4 h-4 text-gold-400 fill-gold-400/40" />
-              <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
+            {/* Slide 1 Header */}
+            <div className="text-center pt-2 sm:pt-4">
+              {guestName && (
+                <div className="mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-200 text-xs font-khmer backdrop-blur-md shadow-md">
+                  <span>{lang === 'kh' ? 'សូមគោរពអញ្ជើញ' : 'Cordially Invited:'} <strong>{decodeURIComponent(guestName)}</strong></span>
+                </div>
+              )}
+              <h1 className="font-moul text-xl sm:text-3xl text-gold-gradient tracking-wide leading-relaxed drop-shadow">
+                {event.khmerTitle}
+              </h1>
+              <p className="font-serif italic text-xs sm:text-sm text-gold-300/80 tracking-wider">
+                {event.title}
+              </p>
             </div>
 
-            {/* Couple Short Khmer Names */}
-            <div className="my-2 flex items-center justify-center gap-4 sm:gap-8">
-              <span className="font-moul text-2xl sm:text-5xl text-gold-200 drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
-                {couple.groom.khmerName.split(' ')[1] || couple.groom.khmerName}
-              </span>
-              <span className="text-gold-400 text-xl sm:text-3xl">💍</span>
-              <span className="font-moul text-2xl sm:text-5xl text-gold-200 drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
-                {couple.bride.khmerName.split(' ')[1] || couple.bride.khmerName}
+            {/* Slide 1 Canvas (Fitted to full viewport) */}
+            <motion.div
+              animate={!isPage2Active ? { y: [0, -8, 0] } : undefined}
+              transition={!isPage2Active ? { duration: 3.8, repeat: Infinity, ease: 'easeInOut' } : undefined}
+              onClick={handleScrollClick}
+              className="relative w-full flex-1 max-h-[68vh] sm:max-h-[72vh] flex items-center justify-center my-auto cursor-pointer group"
+            >
+              <canvas
+                ref={canvasRef}
+                className="w-full h-full object-contain filter drop-shadow-[0_25px_50px_rgba(0,0,0,0.9)] group-hover:brightness-105 transition-all"
+              />
+
+              {loadedCount < 5 && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm rounded-2xl">
+                  <div className="w-8 h-8 border-2 border-gold-400 border-t-transparent rounded-full animate-spin mb-3" />
+                  <p className="text-xs text-gold-300 font-khmer tracking-wider">
+                    កំពុងរៀបចំធៀបការបាលី...
+                  </p>
+                </div>
+              )}
+            </motion.div>
+
+            {/* Slide 1 Bottom Indicator */}
+            <div className="text-center pb-2">
+              <span className="font-khmer text-xs text-gold-300/70 tracking-wide">
+                {lang === 'kh' ? 'រំកិលចុះ ដើម្បីបើកធៀបការបាលី' : 'Scroll down to unroll royal scroll'}
               </span>
             </div>
+          </motion.div>
 
-            {/* Full English Names Banner */}
-            <h2 className="text-sm sm:text-xl font-serif font-bold tracking-[0.18em] sm:tracking-[0.25em] text-gold-gradient uppercase drop-shadow mb-3">
-              {couple.groom.name} &nbsp;💍&nbsp; {couple.bride.name}
-            </h2>
-
-            {/* Subtitle */}
-            <p className="font-khmer text-[11px] sm:text-xs text-gold-300/80 max-w-md mx-auto mb-4 leading-relaxed px-2">
-              {lang === 'kh' ? event.khmerSubtitle : event.subtitle}
-            </p>
-
-            {/* 4 DATE BOXES */}
-            <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-sm sm:max-w-md mx-auto my-2">
-              <div className="flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 rounded-xl bg-slate-900/85 border border-gold-400/35 backdrop-blur-md shadow-lg">
-                <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
-                  {lang === 'kh' ? 'ថ្ងៃ' : 'Day'}
-                </span>
-                <span className="text-xs sm:text-sm font-khmer font-bold text-gold-100 mt-0.5">
-                  {lang === 'kh' ? 'សុក្រ' : 'Friday'}
-                </span>
-              </div>
-
-              <div className="flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 rounded-xl bg-slate-900/85 border border-gold-400/35 backdrop-blur-md shadow-lg">
-                <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
-                  {lang === 'kh' ? 'ទី' : 'Date'}
-                </span>
-                <span className="text-base sm:text-lg font-khmer font-bold text-gold-100 mt-0.5">
-                  {lang === 'kh' ? '២០' : '20'}
-                </span>
-              </div>
-
-              <div className="flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 rounded-xl bg-slate-900/85 border border-gold-400/35 backdrop-blur-md shadow-lg">
-                <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
-                  {lang === 'kh' ? 'ខែ' : 'Month'}
-                </span>
-                <span className="text-xs sm:text-sm font-khmer font-bold text-gold-100 mt-0.5">
-                  {lang === 'kh' ? 'វិច្ឆិកា' : 'Nov'}
-                </span>
-              </div>
-
-              <div className="flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 rounded-xl bg-slate-900/85 border border-gold-400/35 backdrop-blur-md shadow-lg">
-                <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
-                  {lang === 'kh' ? 'ឆ្នាំ' : 'Year'}
-                </span>
-                <span className="text-xs sm:text-sm font-khmer font-bold text-gold-100 mt-0.5">
-                  {lang === 'kh' ? '២០២៦' : '2026'}
-                </span>
+          {/* ============================================================== */}
+          {/* SLIDE 2: FULL SCREEN EVENT DETAILS (100% Dedicated Full Screen) */}
+          {/* ============================================================== */}
+          <motion.div
+            style={{
+              y: page2Y,
+              opacity: page2Opacity,
+              scale: page2Scale,
+              display: currentProgress > 0.40 ? 'flex' : 'none',
+              pointerEvents: isPage2Active ? 'auto' : 'none',
+            }}
+            className="absolute inset-0 w-full h-full flex flex-col items-center justify-between px-4 sm:px-6 py-4 sm:py-6 z-30 bg-[#070b14] transform-gpu will-change-transform"
+          >
+            {/* Top Ornamental Divider */}
+            <div className="w-full flex flex-col items-center pt-2 sm:pt-4">
+              <Sparkles className="w-5 h-5 text-gold-400 mb-2" />
+              <div className="flex items-center justify-center gap-3 text-gold-500/60">
+                <span className="w-16 sm:w-28 h-[1px] bg-gradient-to-r from-transparent to-gold-400/50" />
+                <Heart className="w-4 h-4 text-gold-400 fill-gold-400/40" />
+                <span className="w-16 sm:w-28 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
               </div>
             </div>
 
-            {/* Lunar Calendar */}
-            <p className="font-khmer text-[11px] sm:text-xs text-slate-300 max-w-md mx-auto drop-shadow mt-1">
-              {event.lunarDate}
-            </p>
+            {/* Center Content: Majestic Couple Titles & Date Cards (Full Screen Fit) */}
+            <div className="w-full max-w-xl mx-auto flex flex-col items-center justify-center text-center my-auto space-y-4">
+              
+              {/* Grand Couple Short Khmer Names */}
+              <div className="flex items-center justify-center gap-4 sm:gap-8">
+                <span className="font-moul text-3xl sm:text-5xl md:text-6xl text-gold-200 drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+                  {couple.groom.khmerName.split(' ')[1] || couple.groom.khmerName}
+                </span>
+                <span className="text-gold-400 text-2xl sm:text-4xl">💍</span>
+                <span className="font-moul text-3xl sm:text-5xl md:text-6xl text-gold-200 drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+                  {couple.bride.khmerName.split(' ')[1] || couple.bride.khmerName}
+                </span>
+              </div>
 
-            {/* Venue Pill */}
-            <div className="flex items-center gap-2 mt-2 px-3 py-1.5 rounded-full bg-slate-900/70 border border-gold-500/20 text-gold-200 text-[11px] sm:text-xs">
-              <MapPin className="w-3.5 h-3.5 text-gold-400" />
-              <span>{event.venue.khmerName}</span>
+              {/* Full English Names Banner */}
+              <h2 className="text-base sm:text-2xl font-serif font-bold tracking-[0.2em] sm:tracking-[0.28em] text-gold-gradient uppercase drop-shadow">
+                {couple.groom.name} &nbsp;💍&nbsp; {couple.bride.name}
+              </h2>
+
+              {/* Cordially Inviting Subtitle */}
+              <p className="font-khmer text-xs sm:text-sm text-gold-300/80 max-w-md mx-auto leading-relaxed px-2">
+                {lang === 'kh' ? event.khmerSubtitle : event.subtitle}
+              </p>
+
+              {/* 4 DEDICATED GOLD DATE CARDS */}
+              <div className="grid grid-cols-4 gap-2.5 sm:gap-4 w-full max-w-sm sm:max-w-md mx-auto pt-2">
+                <div className="flex flex-col items-center justify-center py-2.5 sm:py-3 px-1 rounded-2xl bg-royal-950/90 border border-gold-400/40 shadow-xl">
+                  <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
+                    {lang === 'kh' ? 'ថ្ងៃ' : 'Day'}
+                  </span>
+                  <span className="text-sm sm:text-base font-khmer font-bold text-gold-100 mt-0.5">
+                    {lang === 'kh' ? 'សៅរ៍' : 'Saturday'}
+                  </span>
+                </div>
+
+                <div className="flex flex-col items-center justify-center py-2.5 sm:py-3 px-1 rounded-2xl bg-royal-950/90 border border-gold-400/40 shadow-xl">
+                  <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
+                    {lang === 'kh' ? 'ទី' : 'Date'}
+                  </span>
+                  <span className="text-lg sm:text-2xl font-khmer font-bold text-gold-100 mt-0.5">
+                    {lang === 'kh' ? '១៥' : '15'}
+                  </span>
+                </div>
+
+                <div className="flex flex-col items-center justify-center py-2.5 sm:py-3 px-1 rounded-2xl bg-royal-950/90 border border-gold-400/40 shadow-xl">
+                  <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
+                    {lang === 'kh' ? 'ខែ' : 'Month'}
+                  </span>
+                  <span className="text-sm sm:text-base font-khmer font-bold text-gold-100 mt-0.5">
+                    {lang === 'kh' ? 'ឧសភា' : 'May'}
+                  </span>
+                </div>
+
+                <div className="flex flex-col items-center justify-center py-2.5 sm:py-3 px-1 rounded-2xl bg-royal-950/90 border border-gold-400/40 shadow-xl">
+                  <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
+                    {lang === 'kh' ? 'ឆ្នាំ' : 'Year'}
+                  </span>
+                  <span className="text-sm sm:text-base font-khmer font-bold text-gold-100 mt-0.5">
+                    {lang === 'kh' ? '២០២៧' : '2027'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Lunar Calendar Notice */}
+              <p className="font-khmer text-xs sm:text-sm text-slate-300 max-w-md mx-auto drop-shadow pt-1">
+                {event.lunarDate}
+              </p>
+
+              {/* Venue Tag */}
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/90 border border-gold-500/30 text-gold-200 text-xs sm:text-sm shadow-lg">
+                <MapPin className="w-4 h-4 text-gold-400" />
+                <span>{event.venue.khmerName}</span>
+              </div>
+            </div>
+
+            {/* Slide 2 Bottom Indicator */}
+            <div className="text-center pb-2">
+              <span className="font-khmer text-xs text-gold-300/70 tracking-wide">
+                {lang === 'kh' ? 'រំកិលចុះ ដើម្បីទស្សនាកម្មវិធីមង្គលការ & RSVP' : 'Scroll down for program schedule & RSVP'}
+              </span>
             </div>
           </motion.div>
         </div>
 
-        {/* BOTTOM ADVANCING PROMPT */}
-        <footer className="relative z-30 pb-3 sm:pb-5 flex flex-col items-center justify-center">
+        {/* PERSISTENT BOTTOM NAVIGATION ARROW */}
+        <footer className="relative z-40 pb-3 sm:pb-4 flex flex-col items-center justify-center">
           <button
-            onClick={onScrollDown}
+            onClick={() => {
+              if (isPage2Active) {
+                onScrollDown();
+              } else {
+                scrollToPage2();
+              }
+            }}
             className="group flex flex-col items-center gap-1 text-gold-300/80 hover:text-gold-200 transition-colors focus:outline-none"
           >
-            <span className="font-khmer text-xs tracking-wide drop-shadow">
-              {currentProgress < 0.52
-                ? (lang === 'kh' ? 'រំកិលចុះ ដើម្បីបើកទស្សនា' : 'Scroll down to unroll')
-                : (lang === 'kh' ? 'សូមរំកិលចុះ ដើម្បីទស្សនាកម្មវិធី & RSVP' : 'Scroll down for program & RSVP')}
-            </span>
-            <div className="w-7 h-7 rounded-full bg-slate-900/60 border border-gold-400/30 flex items-center justify-center group-hover:border-gold-300 transition-colors animate-bounce">
-              <ChevronDown className="w-3.5 h-3.5 text-gold-400" />
+            <div className="w-8 h-8 rounded-full bg-slate-900/70 border border-gold-400/30 flex items-center justify-center group-hover:border-gold-300 transition-colors animate-bounce shadow-lg">
+              <ChevronDown className="w-4 h-4 text-gold-400" />
             </div>
           </button>
         </footer>
-      </section>
+      </div>
     </div>
   );
 };

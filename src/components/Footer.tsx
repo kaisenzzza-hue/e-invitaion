@@ -11,8 +11,8 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
 
   const handleAddToCalendar = () => {
     // Generate Google Calendar Link
-    const startTime = "20261220T100000Z";
-    const endTime = "20261220T160000Z";
+    const startTime = "20270515T100000Z";
+    const endTime = "20270515T160000Z";
     const title = encodeURIComponent(`${couple.groom.name} & ${couple.bride.name} Wedding`);
     const details = encodeURIComponent(`We are thrilled to celebrate our wedding day with you at ${event.venue.name}.`);
     const location = encodeURIComponent(`${event.venue.name}, ${event.venue.address}`);
