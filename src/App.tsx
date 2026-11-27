@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { invitationData } from './data/invitationData';
 import { ScrollFirstScreen } from './components/ScrollFirstScreen';
 import { CountdownTimer } from './components/CountdownTimer';
+import { OurStorySection } from './components/OurStorySection';
 import { EventTimeline } from './components/EventTimeline';
 import { LocationCard } from './components/LocationCard';
 import { PhotoGallerySection } from './components/PhotoGallerySection';
@@ -103,6 +104,9 @@ export function App() {
         <div id="countdown">
           <CountdownTimer targetDate={invitationData.event.targetDate} />
         </div>
+
+        {/* Our Love Story */}
+        <OurStorySection story={invitationData.story} />
 
         {/* Ceremony Timeline */}
         <div id="timeline">

@@ -9,6 +9,17 @@ export interface TimelineEvent {
   icon?: string;
 }
 
+export interface StoryMilestone {
+  year: string;
+  date?: string;
+  khmerDate?: string;
+  title: string;
+  khmerTitle: string;
+  description: string;
+  khmerDescription: string;
+  imageUrl?: string;
+}
+
 export interface GalleryItem {
   id: string | number;
   url: string;
@@ -75,6 +86,7 @@ export interface InvitationConfig {
     artist?: string;
   };
   gallery: GalleryItem[];
+  story: StoryMilestone[];
   timeline: TimelineEvent[];
   banking: BankAccount[];
 }
