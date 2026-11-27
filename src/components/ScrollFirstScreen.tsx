@@ -92,6 +92,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     { label: lang === 'kh' ? 'រាប់ថយក្រោយ' : 'Countdown', href: '#countdown' },
     { label: lang === 'kh' ? 'កម្មវិធីមង្គលការ' : 'Schedule', href: '#timeline' },
     { label: lang === 'kh' ? 'ទីតាំងកម្មវិធី' : 'Location', href: '#location' },
+    { label: lang === 'kh' ? 'រូបថតអនុស្សាវរីយ៍' : 'Photo Gallery', href: '#gallery' },
     { label: lang === 'kh' ? 'ឆ្លើយតបការចូលរួម (RSVP)' : 'RSVP', href: '#rsvp' },
     { label: lang === 'kh' ? 'ចងដៃជូនពរ' : 'Gift Registry', href: '#gifts' },
   ];

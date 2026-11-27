@@ -40,6 +40,50 @@ export const invitationData: InvitationConfig = {
     title: "Royal Khmer Wedding Melody",
     artist: "Traditional Acoustic Strings",
   },
+  gallery: [
+    {
+      id: 1,
+      url: "/images/hero-cover.jpg",
+      title: "Traditional Khmer Wedding Attire",
+      khmerTitle: "សម្លៀកបំពាក់ប្រពៃណីខ្មែរ",
+      caption: "Ruos Sovanra & OUCH NISA in traditional royal wedding costume",
+    },
+    {
+      id: 2,
+      url: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
+      title: "Sunset Romance",
+      khmerTitle: "អនុស្សាវរីយ៍ថ្ងៃរៀបលិច",
+      caption: "Capturing eternal love beneath the golden sky",
+    },
+    {
+      id: 3,
+      url: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=80",
+      title: "Exchange of Rings",
+      khmerTitle: "ចិញ្ចៀនអាពាហ៍ពិពាហ៍",
+      caption: "A symbol of eternal commitment and unity",
+    },
+    {
+      id: 4,
+      url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80",
+      title: "Together Forever",
+      khmerTitle: "ស្នេហាអមតៈ",
+      caption: "Walking hand in hand into a lifetime of happiness",
+    },
+    {
+      id: 5,
+      url: "https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1200&q=80",
+      title: "Joy & Celebration",
+      khmerTitle: "ស្នាមញញឹមនៃក្តីស្រឡាញ់",
+      caption: "Surrounded by beauty and unending joy",
+    },
+    {
+      id: 6,
+      url: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=1200&q=80",
+      title: "The Golden Moment",
+      khmerTitle: "វេលាមាសនៃសេចក្តីសុខ",
+      caption: "A celebration of two hearts becoming one",
+    },
+  ],
   timeline: [
     {
       time: "07:00 AM",

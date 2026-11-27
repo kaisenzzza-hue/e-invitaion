@@ -9,6 +9,14 @@ export interface TimelineEvent {
   icon?: string;
 }
 
+export interface GalleryItem {
+  id: string | number;
+  url: string;
+  title?: string;
+  khmerTitle?: string;
+  caption?: string;
+}
+
 export interface BankAccount {
   bankName: string;
   accountName: string;
@@ -66,6 +74,7 @@ export interface InvitationConfig {
     title: string;
     artist?: string;
   };
+  gallery: GalleryItem[];
   timeline: TimelineEvent[];
   banking: BankAccount[];
 }

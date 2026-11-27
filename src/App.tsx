@@ -4,6 +4,7 @@ import { ScrollFirstScreen } from './components/ScrollFirstScreen';
 import { CountdownTimer } from './components/CountdownTimer';
 import { EventTimeline } from './components/EventTimeline';
 import { LocationCard } from './components/LocationCard';
+import { PhotoGallerySection } from './components/PhotoGallerySection';
 import { RSVPForm } from './components/RSVPForm';
 import { GiftRegistryModal } from './components/GiftRegistryModal';
 import { GuestbookWall } from './components/GuestbookWall';
@@ -112,6 +113,9 @@ export function App() {
         <div id="location">
           <LocationCard venue={invitationData.event.venue} />
         </div>
+
+        {/* Pre-Wedding Photo Gallery */}
+        <PhotoGallerySection gallery={invitationData.gallery} />
 
         {/* RSVP Form */}
         <div id="rsvp">
