@@ -1,0 +1,614 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { motion, AnimatePresence, useScroll, useSpring, useTransform } from 'framer-motion';
+import { Volume2, VolumeX, Menu, Globe, ChevronDown, X, Sparkles, Heart, MapPin } from 'lucide-react';
+import { InvitationConfig } from '../types';
+
+interface ScrollFirstScreenProps {
+  config: InvitationConfig;
+  isPlayingMusic: boolean;
+  onToggleMusic: () => void;
+  onScrollDown: () => void;
+  guestName?: string;
+}
+
+const TOTAL_FRAMES = 193;
+const FRAME_PREFIX = '/frames-transparent/scroll-';
+
+export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
+  config,
+  isPlayingMusic,
+  onToggleMusic,
+  onScrollDown,
+  guestName,
+}) => {
+  const [lang, setLang] = useState<'kh' | 'en'>('kh');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
+  const [loadedCount, setLoadedCount] = useState<number>(0);
+  const [currentProgress, setCurrentProgress] = useState<number>(0);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const imagesRef = useRef<HTMLImageElement[]>([]);
+  const currentFrameRef = useRef<number>(1);
+  const animFrameIdRef = useRef<number | null>(null);
+
+  const { couple, event } = config;
+
+  // 1. RAW SCROLL PROGRESS
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end'],
+  });
+
+  // 2. SPRING PHYSICS SMOOTHING (Eliminates mouse wheel steps & trackpad jitter)
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 65,
+    damping: 24,
+    mass: 0.45,
+    restDelta: 0.0001,
+  });
+
+  // Sync state for bottom indicator
+  useEffect(() => {
+    return smoothProgress.on('change', (latest) => {
+      setCurrentProgress(latest);
+    });
+  }, [smoothProgress]);
+
+  // 3. PARALLAX TRANSFORMATIONS DERIVED FROM SILKY SPRING PROGRESS
+  // LAYER A: Scroll Canvas (Gently scales down, drifts upward, and fades into subtle background parchment)
+  const scrollCanvasScale = useTransform(smoothProgress, [0.48, 0.88], [1, 0.84]);
+  const scrollCanvasOpacity = useTransform(smoothProgress, [0.50, 0.88], [1, 0.14]);
+  const scrollCanvasY = useTransform(smoothProgress, [0.48, 0.88], [0, -65]);
+
+  // LAYER B: First Screen Top Header (Gently glides out)
+  const screen1HeaderOpacity = useTransform(smoothProgress, [0.46, 0.68], [1, 0]);
+  const screen1HeaderY = useTransform(smoothProgress, [0.46, 0.68], [0, -35]);
+
+  // LAYER C: Screen 2 (Event Details: Couple Names, 4 Date Cards, Lunar Calendar)
+  // Elevates up with smooth inertia and fades in gracefully
+  const screen2Opacity = useTransform(smoothProgress, [0.55, 0.84], [0, 1]);
+  const screen2Y = useTransform(smoothProgress, [0.52, 0.88], [150, 0]);
+  const screen2Scale = useTransform(smoothProgress, [0.55, 0.88], [0.93, 1]);
+
+  // LAYER D: Ambient Warm Gold Glow (Expands outward creating deep atmospheric depth)
+  const bgGlowScale = useTransform(smoothProgress, [0.40, 0.90], [1, 1.55]);
+  const bgGlowOpacity = useTransform(smoothProgress, [0.40, 0.90], [0.14, 0.32]);
+
+  const toggleLanguage = () => {
+    setLang((prev) => (prev === 'kh' ? 'en' : 'kh'));
+  };
+
+  const menuItems = [
+    { label: lang === 'kh' ? 'ទំព័រដើម (ធៀបការបាលី)' : 'Home (Royal Scroll)', action: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
+    {
+      label: lang === 'kh' ? 'ព័ត៌មានមង្គលការ' : 'Event Details',
+      action: () => {
+        const container = containerRef.current;
+        if (container) {
+          const targetY = container.offsetTop + (container.offsetHeight * 0.86);
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
+      }
+    },
+    { label: lang === 'kh' ? 'រាប់ថយក្រោយ' : 'Countdown', href: '#countdown' },
+    { label: lang === 'kh' ? 'កម្មវិធីមង្គលការ' : 'Schedule', href: '#timeline' },
+    { label: lang === 'kh' ? 'ទីតាំងកម្មវិធី' : 'Location', href: '#location' },
+    { label: lang === 'kh' ? 'ឆ្លើយតបការចូលរួម (RSVP)' : 'RSVP', href: '#rsvp' },
+    { label: lang === 'kh' ? 'ចងដៃជូនពរ' : 'Gift Registry', href: '#gifts' },
+  ];
+
+  const getFrameUrl = (index: number) => {
+    const padded = index.toString().padStart(3, '0');
+    return `${FRAME_PREFIX}${padded}.png`;
+  };
+
+  const drawFrame = useCallback((index: number) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const img = imagesRef.current[index];
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      for (let i = index - 1; i >= 1; i--) {
+        const fallback = imagesRef.current[i];
+        if (fallback && fallback.complete && fallback.naturalWidth > 0) {
+          renderTransparentFrame(ctx, canvas, fallback);
+          return;
+        }
+      }
+      return;
+    }
+
+    renderTransparentFrame(ctx, canvas, img);
+    currentFrameRef.current = index;
+  }, []);
+
+  const renderTransparentFrame = (
+    ctx: CanvasRenderingContext2D,
+    canvas: HTMLCanvasElement,
+    img: HTMLImageElement
+  ) => {
+    const canvasWidth = canvas.width;
+    const canvasHeight = canvas.height;
+
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    const imgRatio = img.naturalWidth / img.naturalHeight;
+    const canvasRatio = canvasWidth / canvasHeight;
+
+    let drawWidth = canvasWidth;
+    let drawHeight = canvasHeight;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    if (canvasRatio > imgRatio) {
+      drawHeight = canvasHeight;
+      drawWidth = canvasHeight * imgRatio;
+      offsetX = (canvasWidth - drawWidth) / 2;
+    } else {
+      drawWidth = canvasWidth;
+      drawHeight = canvasWidth / imgRatio;
+      offsetY = (canvasHeight - drawHeight) / 2;
+    }
+
+    ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+  };
+
+  const handleResize = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+    }
+
+    drawFrame(currentFrameRef.current);
+  }, [drawFrame]);
+
+  // Preload Transparent Frames
+  useEffect(() => {
+    imagesRef.current = new Array(TOTAL_FRAMES + 1);
+    let loaded = 0;
+
+    for (let i = 1; i <= Math.min(30, TOTAL_FRAMES); i++) {
+      const img = new Image();
+      img.src = getFrameUrl(i);
+      img.onload = () => {
+        loaded++;
+        setLoadedCount(loaded);
+        if (i === 1) {
+          handleResize();
+          drawFrame(1);
+        }
+      };
+      imagesRef.current[i] = img;
+    }
+
+    const timer = setTimeout(() => {
+      for (let i = 31; i <= TOTAL_FRAMES; i++) {
+        const img = new Image();
+        img.src = getFrameUrl(i);
+        img.onload = () => {
+          loaded++;
+          setLoadedCount(loaded);
+        };
+        imagesRef.current[i] = img;
+      }
+    }, 80);
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [handleResize, drawFrame]);
+
+  // 4. CONTINUOUS FRAME LERP LOOP (Liquid-smooth frame scrubbing at 60/120 FPS)
+  useEffect(() => {
+    let rafId: number;
+    let targetFrame = 1;
+    let currentFrameFloat = 1;
+
+    const unsubscribe = smoothProgress.on('change', (val) => {
+      if (isAutoPlaying) return;
+      // Phase 1 (0 to 0.52): scrubs frames 1 to 193
+      const unrollProgress = Math.min(val / 0.52, 1);
+      targetFrame = Math.min(
+        Math.max(Math.floor(unrollProgress * (TOTAL_FRAMES - 1)) + 1, 1),
+        TOTAL_FRAMES
+      );
+    });
+
+    const loop = () => {
+      if (!isAutoPlaying) {
+        const diff = targetFrame - currentFrameFloat;
+        if (Math.abs(diff) > 0.05) {
+          // 0.22 lerp easing factor glides between frame numbers smoothly
+          currentFrameFloat += diff * 0.22;
+          const frameToDraw = Math.min(Math.max(Math.round(currentFrameFloat), 1), TOTAL_FRAMES);
+          if (frameToDraw !== currentFrameRef.current) {
+            drawFrame(frameToDraw);
+          }
+        }
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+
+    rafId = requestAnimationFrame(loop);
+
+    return () => {
+      unsubscribe();
+      cancelAnimationFrame(rafId);
+    };
+  }, [smoothProgress, isAutoPlaying, drawFrame]);
+
+  // CLICK-TO-PLAY: Auto-unrolls scroll at 60 FPS
+  const handleScrollClick = () => {
+    if (!isPlayingMusic) {
+      onToggleMusic();
+    }
+
+    if (isAutoPlaying) return;
+
+    if (currentFrameRef.current >= TOTAL_FRAMES) {
+      currentFrameRef.current = 1;
+      drawFrame(1);
+    }
+
+    setIsAutoPlaying(true);
+    if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
+
+    let lastTime = performance.now();
+    const fpsInterval = 1000 / 60; // 60 FPS smooth unroll
+
+    const loop = (currentTime: number) => {
+      const elapsed = currentTime - lastTime;
+
+      if (elapsed >= fpsInterval) {
+        lastTime = currentTime - (elapsed % fpsInterval);
+        const next = currentFrameRef.current + 1;
+
+        if (next <= TOTAL_FRAMES) {
+          drawFrame(next);
+
+          const container = containerRef.current;
+          if (container) {
+            const totalScrollable = container.offsetHeight - window.innerHeight;
+            if (totalScrollable > 0) {
+              const targetScrollY = container.offsetTop + ((next / TOTAL_FRAMES) * 0.52) * totalScrollable;
+              window.scrollTo({ top: targetScrollY, behavior: 'instant' });
+            }
+          }
+
+          animFrameIdRef.current = requestAnimationFrame(loop);
+        } else {
+          setIsAutoPlaying(false);
+        }
+      } else {
+        animFrameIdRef.current = requestAnimationFrame(loop);
+      }
+    };
+
+    animFrameIdRef.current = requestAnimationFrame(loop);
+  };
+
+  const isTransitioningToScreen2 = currentProgress >= 0.52;
+
+  return (
+    <div
+      id="parallax-showcase"
+      ref={containerRef}
+      className="relative w-full h-[350vh]"
+    >
+      {/* STICKY VIEWPORT WITH PARALLAX DEPTH LAYERS */}
+      <section className="sticky top-0 w-full h-screen flex flex-col justify-between overflow-hidden bg-[#070b14] select-none">
+        
+        {/* PARALLAX BACKGROUND LAYER */}
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute inset-0 bg-gradient-to-b from-[#060911] via-[#0b101d] to-[#060a12]" />
+          
+          <motion.div
+            style={{
+              scale: bgGlowScale,
+              opacity: bgGlowOpacity,
+            }}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[750px] h-[520px] sm:h-[750px] bg-gradient-to-r from-gold-500/22 via-gold-400/12 to-transparent rounded-full blur-[140px] transform-gpu will-change-transform"
+          />
+          
+          <div className="absolute top-6 left-6 w-12 sm:w-16 h-12 sm:h-16 border-t-2 border-l-2 border-gold-400/20 rounded-tl-xl" />
+          <div className="absolute top-6 right-6 w-12 sm:w-16 h-12 sm:h-16 border-t-2 border-r-2 border-gold-400/20 rounded-tr-xl" />
+        </div>
+
+        {/* TOP BAR */}
+        <header className="relative z-30 flex items-center justify-between px-4 sm:px-8 py-3 sm:py-4">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={onToggleMusic}
+              aria-label="Toggle background music"
+              className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-300 hover:text-white hover:border-gold-300 backdrop-blur-md transition-all shadow-lg"
+            >
+              {isPlayingMusic ? (
+                <Volume2 className="w-4 h-4 text-gold-400 animate-pulse" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-gold-400/70" />
+              )}
+            </button>
+
+            <span className="font-moul text-xs sm:text-sm text-gold-300 tracking-wide drop-shadow-md hidden min-[360px]:inline-block">
+              {couple.monogram}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-300 text-xs font-khmer hover:bg-gold-500/15 backdrop-blur-md transition-all"
+            >
+              <Globe className="w-3.5 h-3.5 text-gold-400" />
+              <span className="font-medium">{lang === 'kh' ? 'ខ្មែរ / EN' : 'EN / ខ្មែរ'}</span>
+            </button>
+
+            <button
+              onClick={() => setIsMenuOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-300 text-xs font-khmer hover:bg-gold-500/15 backdrop-blur-md transition-all"
+            >
+              <Menu className="w-3.5 h-3.5 text-gold-400" />
+              <span className="font-medium">{lang === 'kh' ? 'ម៉ឺនុយ' : 'Menu'}</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Slide-out Menu Drawer */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex justify-end"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <motion.div
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-72 sm:w-80 h-full bg-[#0c1220] border-l border-gold-500/30 p-6 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between pb-4 border-b border-gold-500/20">
+                    <span className="font-moul text-sm text-gold-gradient">
+                      {couple.monogram}
+                    </span>
+                    <button
+                      onClick={() => setIsMenuOpen(false)}
+                      className="p-1 rounded-full text-gold-400 hover:text-white"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <nav className="mt-6 space-y-2 font-khmer">
+                    {menuItems.map((item, idx) => {
+                      if (item.action) {
+                        return (
+                          <button
+                            key={idx}
+                            onClick={() => {
+                              setIsMenuOpen(false);
+                              item.action!();
+                            }}
+                            className="w-full text-left px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-gold-500/15 hover:text-gold-200 border border-transparent hover:border-gold-500/30 transition-all flex items-center justify-between"
+                          >
+                            <span>{item.label}</span>
+                            <Sparkles className="w-3.5 h-3.5 text-gold-400/60" />
+                          </button>
+                        );
+                      }
+                      return (
+                        <a
+                          key={idx}
+                          href={item.href}
+                          onClick={() => setIsMenuOpen(false)}
+                          className="block px-4 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-gold-500/15 hover:text-gold-200 border border-transparent hover:border-gold-500/30 transition-all"
+                        >
+                          {item.label}
+                        </a>
+                      );
+                    })}
+                  </nav>
+                </div>
+
+                <div className="pt-4 border-t border-gold-500/20 text-center">
+                  <p className="text-xs text-gold-400/80 font-serif">
+                    {couple.groom.name} &amp; {couple.bride.name}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-1">{event.date}</p>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* PARALLAX STAGE (Screen 1 Scroll Canvas + Screen 2 Event Details) */}
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 max-w-2xl mx-auto w-full my-auto overflow-hidden">
+          
+          {/* SCREEN 1: HEADER TITLE (Fades out gently with spring smoothing) */}
+          <motion.div
+            style={{
+              opacity: screen1HeaderOpacity,
+              y: screen1HeaderY,
+            }}
+            className="text-center mb-1 absolute top-4 left-0 right-0 z-20 pointer-events-none transform-gpu will-change-transform"
+          >
+            {guestName && (
+              <div className="mb-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-200 text-xs font-khmer backdrop-blur-md shadow-md">
+                <span>{lang === 'kh' ? 'សូមគោរពអញ្ជើញ' : 'Cordially Invited:'} <strong>{decodeURIComponent(guestName)}</strong></span>
+              </div>
+            )}
+            <h1 className="font-moul text-lg sm:text-2xl text-gold-gradient tracking-wide leading-relaxed drop-shadow">
+              {event.khmerTitle}
+            </h1>
+            <p className="font-serif italic text-xs text-gold-300/80 tracking-wider">
+              {event.title}
+            </p>
+          </motion.div>
+
+          {/* SCREEN 1: FLOATING PARALLAX SCROLL CANVAS */}
+          <motion.div
+            style={{
+              scale: scrollCanvasScale,
+              opacity: scrollCanvasOpacity,
+              y: scrollCanvasY,
+            }}
+            animate={
+              !isTransitioningToScreen2
+                ? { y: [0, -8, 0] }
+                : undefined
+            }
+            transition={
+              !isTransitioningToScreen2
+                ? { duration: 3.8, repeat: Infinity, ease: 'easeInOut' }
+                : undefined
+            }
+            onClick={handleScrollClick}
+            className="relative w-full h-[62vh] sm:h-[68vh] max-h-[750px] flex items-center justify-center my-1 cursor-pointer group transform-gpu will-change-transform"
+          >
+            <canvas
+              ref={canvasRef}
+              className="w-full h-full object-contain filter drop-shadow-[0_25px_45px_rgba(0,0,0,0.88)] group-hover:brightness-105 transition-all"
+            />
+
+            {/* Initial Buffer Loading Spinner */}
+            {loadedCount < 5 && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm rounded-2xl">
+                <div className="w-8 h-8 border-2 border-gold-400 border-t-transparent rounded-full animate-spin mb-3" />
+                <p className="text-xs text-gold-300 font-khmer tracking-wider">
+                  កំពុងរៀបចំធៀបការបាលី...
+                </p>
+              </div>
+            )}
+          </motion.div>
+
+          {/* SCREEN 2: PARALLAX EVENT DETAILS (Liquid-smooth elevation & fade-in) */}
+          <motion.div
+            style={{
+              opacity: screen2Opacity,
+              y: screen2Y,
+              scale: screen2Scale,
+              pointerEvents: isTransitioningToScreen2 ? 'auto' : 'none',
+            }}
+            className="absolute inset-x-4 flex flex-col items-center justify-center text-center z-20 transform-gpu will-change-transform"
+          >
+            {/* Golden Divider */}
+            <div className="flex items-center justify-center gap-3 mb-3 text-gold-500/60">
+              <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-r from-transparent to-gold-400/50" />
+              <Heart className="w-4 h-4 text-gold-400 fill-gold-400/40" />
+              <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
+            </div>
+
+            {/* Couple Short Khmer Names */}
+            <div className="my-2 flex items-center justify-center gap-4 sm:gap-8">
+              <span className="font-moul text-2xl sm:text-5xl text-gold-200 drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
+                {couple.groom.khmerName.split(' ')[1] || couple.groom.khmerName}
+              </span>
+              <span className="text-gold-400 text-xl sm:text-3xl">💍</span>
+              <span className="font-moul text-2xl sm:text-5xl text-gold-200 drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
+                {couple.bride.khmerName.split(' ')[1] || couple.bride.khmerName}
+              </span>
+            </div>
+
+            {/* Full English Names Banner */}
+            <h2 className="text-sm sm:text-xl font-serif font-bold tracking-[0.18em] sm:tracking-[0.25em] text-gold-gradient uppercase drop-shadow mb-3">
+              {couple.groom.name} &nbsp;💍&nbsp; {couple.bride.name}
+            </h2>
+
+            {/* Subtitle */}
+            <p className="font-khmer text-[11px] sm:text-xs text-gold-300/80 max-w-md mx-auto mb-4 leading-relaxed px-2">
+              {lang === 'kh' ? event.khmerSubtitle : event.subtitle}
+            </p>
+
+            {/* 4 DATE BOXES */}
+            <div className="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-sm sm:max-w-md mx-auto my-2">
+              <div className="flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 rounded-xl bg-slate-900/85 border border-gold-400/35 backdrop-blur-md shadow-lg">
+                <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
+                  {lang === 'kh' ? 'ថ្ងៃ' : 'Day'}
+                </span>
+                <span className="text-xs sm:text-sm font-khmer font-bold text-gold-100 mt-0.5">
+                  {lang === 'kh' ? 'សុក្រ' : 'Friday'}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 rounded-xl bg-slate-900/85 border border-gold-400/35 backdrop-blur-md shadow-lg">
+                <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
+                  {lang === 'kh' ? 'ទី' : 'Date'}
+                </span>
+                <span className="text-base sm:text-lg font-khmer font-bold text-gold-100 mt-0.5">
+                  {lang === 'kh' ? '២០' : '20'}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 rounded-xl bg-slate-900/85 border border-gold-400/35 backdrop-blur-md shadow-lg">
+                <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
+                  {lang === 'kh' ? 'ខែ' : 'Month'}
+                </span>
+                <span className="text-xs sm:text-sm font-khmer font-bold text-gold-100 mt-0.5">
+                  {lang === 'kh' ? 'វិច្ឆិកា' : 'Nov'}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center justify-center py-2 sm:py-2.5 px-1 rounded-xl bg-slate-900/85 border border-gold-400/35 backdrop-blur-md shadow-lg">
+                <span className="text-[10px] sm:text-xs text-gold-400/80 font-khmer">
+                  {lang === 'kh' ? 'ឆ្នាំ' : 'Year'}
+                </span>
+                <span className="text-xs sm:text-sm font-khmer font-bold text-gold-100 mt-0.5">
+                  {lang === 'kh' ? '២០២៦' : '2026'}
+                </span>
+              </div>
+            </div>
+
+            {/* Lunar Calendar */}
+            <p className="font-khmer text-[11px] sm:text-xs text-slate-300 max-w-md mx-auto drop-shadow mt-1">
+              {event.lunarDate}
+            </p>
+
+            {/* Venue Pill */}
+            <div className="flex items-center gap-2 mt-2 px-3 py-1.5 rounded-full bg-slate-900/70 border border-gold-500/20 text-gold-200 text-[11px] sm:text-xs">
+              <MapPin className="w-3.5 h-3.5 text-gold-400" />
+              <span>{event.venue.khmerName}</span>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* BOTTOM ADVANCING PROMPT */}
+        <footer className="relative z-30 pb-3 sm:pb-5 flex flex-col items-center justify-center">
+          <button
+            onClick={onScrollDown}
+            className="group flex flex-col items-center gap-1 text-gold-300/80 hover:text-gold-200 transition-colors focus:outline-none"
+          >
+            <span className="font-khmer text-xs tracking-wide drop-shadow">
+              {currentProgress < 0.52
+                ? (lang === 'kh' ? 'រំកិលចុះ ដើម្បីបើកទស្សនា' : 'Scroll down to unroll')
+                : (lang === 'kh' ? 'សូមរំកិលចុះ ដើម្បីទស្សនាកម្មវិធី & RSVP' : 'Scroll down for program & RSVP')}
+            </span>
+            <div className="w-7 h-7 rounded-full bg-slate-900/60 border border-gold-400/30 flex items-center justify-center group-hover:border-gold-300 transition-colors animate-bounce">
+              <ChevronDown className="w-3.5 h-3.5 text-gold-400" />
+            </div>
+          </button>
+        </footer>
+      </section>
+    </div>
+  );
+};

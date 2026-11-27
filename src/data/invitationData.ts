@@ -1,0 +1,95 @@
+import { InvitationConfig } from '../types';
+
+export const invitationData: InvitationConfig = {
+  couple: {
+    monogram: "សុវណ្ណរ៉ា 💍 នីសា",
+    groom: {
+      name: "Ruos Sovanra",
+      khmerName: "រស់ សុវណ្ណរ៉ា",
+      parents: "Mr. Ruos & Mrs. Chan",
+      khmerParents: "លោក រស់ និង លោកស្រី ចាន់",
+    },
+    bride: {
+      name: "OUCH NISA",
+      khmerName: "អ៊ូច នីសា",
+      parents: "Mr. Ouch & Mrs. Sok",
+      khmerParents: "លោក អ៊ូច និង លោកស្រី សុក",
+    },
+  },
+  event: {
+    title: "The Wedding Invitation",
+    khmerTitle: "សិរីសួស្តីអាពាហ៍ពិពាហ៍",
+    subtitle: "Together with their families, cordially invite you to celebrate their wedding",
+    khmerSubtitle: "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស",
+    date: "Friday, November 20, 2026",
+    khmerDate: "ថ្ងៃសុក្រ ទី២០ ខែវិច្ឆិកា ឆ្នាំ២០២៦",
+    lunarDate: "ថ្ងៃសុក្រ ១១កើត ខែកត្តិក ឆ្នាំមមី អដ្ឋស័ក ព.ស. ២៥៧០",
+    targetDate: new Date("2026-11-20T17:00:00+07:00"),
+    coverImage: "/images/hero-cover.jpg",
+    venue: {
+      name: "Tuol Krasang Bodyguard Headquarters",
+      khmerName: "ទីបញ្ជាការដ្ឋានអង្គរក្ស ទួលក្រសាំង",
+      hall: "Grand Celebration Hall",
+      address: "Sangkat Ta Khmau, Ta Khmau Municipality, Kandal Province",
+      khmerAddress: "សង្កាត់តាខ្មៅ ក្រុងតាខ្មៅ ខេត្តកណ្តាល",
+      googleMapsUrl: "https://maps.google.com/?q=ទីបញ្ជាការដ្ឋានអង្គរក្ស+ទួលក្រសាំង+តាខ្មៅ",
+    },
+  },
+  audio: {
+    url: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-wedding-piano-112191.mp3",
+    title: "Royal Khmer Wedding Melody",
+    artist: "Traditional Acoustic Strings",
+  },
+  timeline: [
+    {
+      time: "07:00 AM",
+      khmerTime: "ម៉ោង ០៧:០០ ព្រឹក",
+      title: "Groom's Procession Ceremony",
+      khmerTitle: "ពិធីហែជំនូន និងពិធីសែនព្រេន",
+      description: "Gathering of families, customary procession, and traditional fruit parade.",
+      khmerDescription: "ជួបជុំសាច់ញាតិមិត្តភក្តិ ពិធីហែជំនូនផ្លែឈើ និងសែនព្រេនតាមប្រពៃណីខ្មែរ",
+      location: "Residence Hall",
+    },
+    {
+      time: "09:30 AM",
+      khmerTime: "ម៉ោង ០៩:៣០ ព្រឹក",
+      title: "Hair Cutting & Ring Exchange",
+      khmerTitle: "ពិធីកាត់សក់បង្កក់សិរី និងបំពាក់ចិញ្ចៀន",
+      description: "Ceremonial hair trimming blessing and exchange of wedding rings.",
+      khmerDescription: "ពិធីកាត់សក់ប្រសិទ្ធពរជ័យ និងបំពាក់ចិញ្ចៀនអាពាហ៍ពិពាហ៍",
+      location: "Ceremony Pavilion",
+    },
+    {
+      time: "05:00 PM",
+      khmerTime: "ម៉ោង ០៥:០០ ល្ងាច",
+      title: "Welcome Reception & Photo Booth",
+      khmerTitle: "ពិធីទទួលភ្ញៀវ និងថតរូបអនុស្សាវរីយ៍",
+      description: "Welcoming guests, welcome drinks, and commemorative photo sessions.",
+      khmerDescription: "ទទួលបដិសណ្ឋារកិច្ចភ្ញៀវកិត្តិយស ពិសាភេសជ្ជៈ និងថតរូបអនុស្សាវរីយ៍ជាមួយគូស្វាមីភរិយាថ្មី",
+      location: "Grand Ballroom Foyer",
+    },
+    {
+      time: "06:30 PM",
+      khmerTime: "ម៉ោង ០៦:៣០ យប់",
+      title: "Gala Banquet & Celebration",
+      khmerTitle: "ពិធីពិសាភោជនាហារ និងតន្ត្រីកិត្តិយស",
+      description: "Celebratory 8-course banquet dinner with live traditional & modern music.",
+      khmerDescription: "ពិធីពិសាភោជនាហារជប់លៀង និងសម្តែងតន្ត្រីកិត្តិយស",
+      location: "Tuol Krasang Hall",
+    },
+  ],
+  banking: [
+    {
+      bankName: "ABA Bank",
+      accountName: "RUOS SOVANRA",
+      accountNumber: "001 888 999",
+      qrCodeUrl: "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=ABA_RUOS_SOVANRA",
+    },
+    {
+      bankName: "ACLEDA Bank",
+      accountName: "OUCH NISA",
+      accountNumber: "1234-5678-8888-01",
+      qrCodeUrl: "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=ACLEDA_OUCH_NISA",
+    },
+  ],
+};
