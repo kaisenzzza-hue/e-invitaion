@@ -19,9 +19,19 @@ import { initSmoothScroll, destroySmoothScroll, stopLenis, scrollTo } from './li
 export function App() {
   const [isPlayingMusic, setIsPlayingMusic] = useState<boolean>(false);
   const [isFlowerRainActive, setIsFlowerRainActive] = useState<boolean>(true);
+  const [activePage, setActivePage] = useState<1 | 2>(1);
+  const [isScrolledPastHero, setIsScrolledPastHero] = useState<boolean>(false);
   const [guestName, setGuestName] = useState<string>('');
   const [wishesList, setWishesList] = useState<RSVPSubmission[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolledPastHero(window.scrollY > 80);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     // 0. Initialize Lenis Smooth Scrolling & GSAP Ticker
@@ -119,6 +129,7 @@ export function App() {
         guestName={guestName}
         isFlowerRainActive={isFlowerRainActive}
         onToggleFlowerRain={handleToggleFlowerRain}
+        onPageChange={setActivePage}
       />
 
       {/* 2. EVENT DETAILS & CELEBRATION PROGRAM */}
@@ -164,13 +175,16 @@ export function App() {
         <Footer config={invitationData} />
       </main>
 
-      {/* Floating Bottom-Right Controls (Music & Flower Rain) */}
-      <AudioPlayer
-        isPlaying={isPlayingMusic}
-        onToggle={handleToggleMusic}
-        isFlowerRainActive={isFlowerRainActive}
-        onToggleFlowerRain={handleToggleFlowerRain}
-      />
+      {/* Floating Bottom-Right Controls (Music & Flower Rain) - Hidden on Page 1 & mobile Page 2 hero to avoid overlap */}
+      {activePage === 2 && (
+        <AudioPlayer
+          isPlaying={isPlayingMusic}
+          onToggle={handleToggleMusic}
+          isFlowerRainActive={isFlowerRainActive}
+          onToggleFlowerRain={handleToggleFlowerRain}
+          showOnMobile={isScrolledPastHero}
+        />
+      )}
     </div>
   );
 }

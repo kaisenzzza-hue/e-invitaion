@@ -12,21 +12,37 @@ export const GuestbookWall: React.FC<GuestbookWallProps> = ({ wishes }) => {
   const itemsWithMessage = wishes.filter(w => w.wishes && w.wishes.trim().length > 0);
 
   return (
-    <section className="py-16 px-4 max-w-4xl mx-auto">
-      <div className="text-center mb-10">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-3">
+    <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-5xl mx-auto relative select-none overflow-hidden">
+      {/* Background Ambient Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
+
+      {/* Section Header */}
+      <div className="text-center mb-10 sm:mb-16 relative z-10">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm backdrop-blur-sm">
+          <MessageSquare className="w-3.5 h-3.5 text-gold-400" />
+          <span>Guestbook &amp; Wishes</span>
           <Sparkles className="w-3.5 h-3.5 text-gold-400" />
-          <span>Warmest Blessings</span>
         </div>
-        <h2 className="text-3xl sm:text-4xl font-serif font-bold text-gold-gradient">
-          Guestbook &amp; Wishes
+
+        <h2 className="font-moulpali text-2xl min-[380px]:text-3xl sm:text-4xl md:text-[42px] text-gold-gradient tracking-normal leading-relaxed sm:leading-loose pt-1 pb-2 mb-2 sm:mb-4 drop-shadow">
+          សៀវភៅជូនពរ
         </h2>
-        <p className="text-xs sm:text-sm text-slate-400 mt-2 font-sans">
-          Loving notes from our beloved families and friends
+        <p className="font-script text-2xl sm:text-3xl md:text-4xl text-gold-300 font-normal tracking-wide pt-1 pb-1">
+          Warmest Wishes &amp; Blessings
+        </p>
+
+        <div className="flex items-center justify-center gap-3 my-4 sm:my-6 text-gold-500/60">
+          <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-r from-transparent to-gold-400/50" />
+          <Heart className="w-4 h-4 text-gold-400 fill-gold-400/40" />
+          <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
+        </div>
+
+        <p className="font-khmer-serif italic text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed mt-2">
+          សារជូនពរដ៏កក់ក្តៅ និងពោរពេញដោយអត្ថន័យពីសំណាក់ភ្ញៀវកិត្តិយសទាំងអស់
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 relative z-10">
         {itemsWithMessage.map((item, idx) => (
           <motion.div
             key={item.id || idx}
@@ -34,23 +50,23 @@ export const GuestbookWall: React.FC<GuestbookWallProps> = ({ wishes }) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: (idx % 6) * 0.08 }}
-            className="p-5 rounded-2xl bg-royal-950/70 border border-gold-500/20 shadow-md backdrop-blur-sm flex flex-col justify-between"
+            className="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/80 border border-gold-500/25 shadow-xl backdrop-blur-md flex flex-col justify-between group hover:border-gold-400/50 transition-all duration-300"
           >
             <div>
               <div className="flex items-center justify-between mb-3 text-gold-400/60">
                 <MessageSquare className="w-4 h-4 text-gold-400" />
                 <Heart className="w-3.5 h-3.5 text-gold-500 fill-gold-500/30" />
               </div>
-              <p className="text-xs sm:text-sm text-slate-200 font-sans italic leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-200 font-khmer italic leading-relaxed">
                 "{item.wishes}"
               </p>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-              <span className="text-xs font-serif font-semibold text-gold-300">
+            <div className="mt-5 pt-3.5 border-t border-gold-500/20 flex items-center justify-between">
+              <span className="text-xs font-serif font-bold text-gold-300">
                 {item.guestName}
               </span>
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[10px] text-slate-400">
                 {new Date(item.submittedAt).toLocaleDateString(undefined, {
                   month: 'short',
                   day: 'numeric'

@@ -13,17 +13,18 @@ interface ScrollFirstScreenProps {
   guestName?: string;
   isFlowerRainActive: boolean;
   onToggleFlowerRain: () => void;
+  onPageChange?: (page: 1 | 2) => void;
 }
 
 const TOTAL_FRAMES = 193;
 const FRAME_PREFIX = '/frames-transparent/scroll-';
 
-// Bounding box cropping parameters across all 193 frames (x: 22..738, y: 225..1145)
-// Removes 430px of blank transparent void, increasing effective visual scroll size by >60%
-const CROP_SX = 10;
-const CROP_SY = 205;
-const CROP_SW = 740;
-const CROP_SH = 960;
+// Bounding box cropping parameters across all 193 frames (actual bbox x: 22..737, y: 225..1145)
+// Removes blank transparent void so the scroll fills its canvas tightly with minimal padding
+const CROP_SX = 16;
+const CROP_SY = 220;
+const CROP_SW = 728;
+const CROP_SH = 930;
 
 export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
   config,
@@ -33,6 +34,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
   guestName,
   isFlowerRainActive,
   onToggleFlowerRain,
+  onPageChange,
 }) => {
   const [lang, setLang] = useState<'kh' | 'en'>('kh');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -54,6 +56,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
 
   // LOCK BODY SCROLLING & STOP LENIS WHILE ON PAGE 1 SO USER CANNOT SCROLL PAST IT
   useEffect(() => {
+    onPageChange?.(activePage);
     if (activePage === 1) {
       document.body.style.overflow = 'hidden';
       stopLenis();
@@ -65,7 +68,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
       document.body.style.overflow = 'auto';
       startLenis();
     };
-  }, [activePage]);
+  }, [activePage, onPageChange]);
 
   const toggleLanguage = () => {
     setLang((prev) => (prev === 'kh' ? 'en' : 'kh'));
@@ -121,8 +124,8 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     const contentRatio = CROP_SW / CROP_SH; // ~0.7708
     const canvasRatio = canvasWidth / canvasHeight;
 
-    // Scale down scroll slightly (0.90) for balanced visual elegance and breathing room
-    const SCALE_FACTOR = 0.90;
+    // Fill canvas tightly (0.98) so there is no excessive blank padding around the scroll
+    const SCALE_FACTOR = 0.98;
 
     let drawWidth = canvasWidth;
     let drawHeight = canvasHeight;
@@ -136,11 +139,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     }
 
     const offsetX = (canvasWidth - drawWidth) / 2;
-    // On vertical screens, keep the scroll snug to the top of the canvas to avoid empty top void
-    const offsetY =
-      canvasRatio > contentRatio
-        ? (canvasHeight - drawHeight) / 2
-        : Math.max((canvasHeight - drawHeight) * 0.15, 2);
+    const offsetY = (canvasHeight - drawHeight) / 2;
 
     ctx.drawImage(
       img,
@@ -416,7 +415,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             {isFlowerRainActive && <RumdulRain distribution="sides" className="opacity-90" />}
 
             {/* Top Navigation */}
-            <header className="relative z-40 flex items-center justify-between px-3 sm:px-6 pt-1 pb-0 sm:pt-1.5 sm:pb-0">
+            <header className="relative z-40 flex-shrink-0 flex items-center justify-between px-3 sm:px-6 md:px-8 pt-2.5 pb-1 sm:pt-4 sm:pb-1">
               <div className="flex items-center gap-2 sm:gap-2.5">
                 <button
                   onClick={onToggleMusic}
@@ -424,9 +423,9 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                   className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-300 hover:text-white hover:border-gold-300 backdrop-blur-md transition-all shadow-lg cursor-pointer"
                 >
                   {isPlayingMusic ? (
-                    <Volume2 className="w-3.5 h-3.5 text-gold-400 animate-pulse" />
+                    <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400 animate-pulse" />
                   ) : (
-                    <VolumeX className="w-3.5 h-3.5 text-gold-400/70" />
+                    <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400/70" />
                   )}
                 </button>
 
@@ -449,13 +448,13 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                   }`}
                 >
                   <Flower2
-                    className={`w-3.5 h-3.5 ${
+                    className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
                       isFlowerRainActive ? 'text-gold-300 animate-spin-slow' : 'text-slate-500'
                     }`}
                   />
                 </button>
 
-                <span className="font-moul text-xs sm:text-sm text-gold-300 tracking-wide drop-shadow-md hidden min-[380px]:inline-block">
+                <span className="font-moul text-xs sm:text-sm text-gold-300 tracking-wide drop-shadow-md hidden min-[400px]:inline-block">
                   {couple.monogram}
                 </span>
               </div>
@@ -463,7 +462,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
               <div className="flex items-center gap-2 sm:gap-3">
                 <button
                   onClick={toggleLanguage}
-                  className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-300 text-xs font-khmer hover:bg-gold-500/15 backdrop-blur-md transition-all"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-300 text-xs font-khmer hover:bg-gold-500/15 backdrop-blur-md transition-all cursor-pointer"
                 >
                   <Globe className="w-3.5 h-3.5 text-gold-400" />
                   <span className="font-medium">{lang === 'kh' ? 'ខ្មែរ / EN' : 'EN / ខ្មែរ'}</span>
@@ -471,7 +470,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
 
                 <button
                   onClick={() => setIsMenuOpen(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-300 text-xs font-khmer hover:bg-gold-500/15 backdrop-blur-md transition-all"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-full bg-slate-900/80 border border-gold-400/40 text-gold-300 text-xs font-khmer hover:bg-gold-500/15 backdrop-blur-md transition-all cursor-pointer"
                 >
                   <Menu className="w-3.5 h-3.5 text-gold-400" />
                   <span className="font-medium">{lang === 'kh' ? 'ម៉ឺនុយ' : 'Menu'}</span>
@@ -480,11 +479,11 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             </header>
 
             {/* FULL SCREEN STAGE: SCROLL CANVAS & DEDICATED GUEST PLAQUE */}
-            <div className="relative flex-1 w-full h-full flex flex-col items-center justify-between px-2 sm:px-4 pt-0 pb-1.5 sm:pb-3 z-20 overflow-hidden">
+            <div className="relative flex-1 min-h-0 w-full flex flex-col items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 pt-1 pb-3 sm:pb-4 z-20 overflow-hidden">
               
-              {/* Header Titles - Reduced top padding */}
-              <div className="text-center pt-0">
-                <h1 className="font-moulpali text-sm sm:text-lg md:text-xl text-gold-gradient tracking-normal leading-relaxed pb-1 drop-shadow">
+              {/* Header Titles */}
+              <div className="flex-shrink-0 text-center pt-0.5">
+                <h1 className="font-moulpali text-sm min-[380px]:text-base sm:text-lg md:text-xl text-gold-gradient tracking-normal leading-relaxed pb-0.5 drop-shadow">
                   {event.khmerTitle}
                 </h1>
                 <p className="font-script text-sm sm:text-base text-gold-300/90 tracking-wider pt-0.5">
@@ -498,19 +497,19 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                   initial={{ opacity: 0, scale: 0.95, y: -4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
-                  className="relative mt-1 mb-0.5 py-1 px-4 sm:px-6 rounded-xl bg-gradient-to-r from-royal-950/95 via-slate-900/95 to-royal-950/95 border border-gold-400/40 shadow-xl shadow-gold-500/10 backdrop-blur-md max-w-xs sm:max-w-sm mx-auto text-center overflow-hidden"
+                  className="relative mt-1.5 mb-0.5 py-1.5 px-5 sm:px-6 rounded-xl bg-gradient-to-r from-royal-950/95 via-slate-900/95 to-royal-950/95 border border-gold-400/40 shadow-xl shadow-gold-500/10 backdrop-blur-md max-w-[260px] min-[380px]:max-w-xs sm:max-w-sm mx-auto text-center overflow-hidden"
                 >
                   <div className="absolute top-1 left-2 text-gold-500/35 text-[9px]">❖</div>
                   <div className="absolute top-1 right-2 text-gold-500/35 text-[9px]">❖</div>
                   <div className="absolute bottom-1 left-2 text-gold-500/35 text-[9px]">❖</div>
                   <div className="absolute bottom-1 right-2 text-gold-500/35 text-[9px]">❖</div>
 
-                  <div className="flex items-center justify-center gap-1.5 text-[9px] sm:text-[10px] font-moulpali tracking-widest text-gold-400/90 mb-0.5">
+                  <div className="flex items-center justify-center gap-1.5 text-[9px] sm:text-[10px] font-moulpali tracking-normal text-gold-400/90 mb-0.5">
                     <UserCheck className="w-3 h-3 text-gold-400" />
                     <span>{lang === 'kh' ? 'សូមគោរពអញ្ជើញ' : 'Cordially Inviting'}</span>
                   </div>
 
-                  <h2 className="font-moul text-xs sm:text-base text-gold-gradient tracking-wide drop-shadow">
+                  <h2 className="font-moulpali text-xs sm:text-base text-gold-gradient tracking-normal drop-shadow">
                     {guestName
                       ? decodeURIComponent(guestName)
                       : (lang === 'kh' ? 'ភ្ញៀវកិត្តិយសដ៏ខ្ពង់ខ្ពស់' : 'Honored Guest & Family')}
@@ -518,12 +517,12 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                 </motion.div>
               </div>
 
-              {/* Floating Canvas - Snug top position without excessive gap */}
+              {/* Floating Canvas - Aspect-locked to scroll so bottom CTA sits right below with no excess void */}
               <motion.div
                 animate={{ y: [0, -3, 0] }}
                 transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
                 onClick={handleScrollClick}
-                className="relative w-full flex-1 max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl max-h-[60vh] sm:max-h-[65vh] md:max-h-[68vh] flex items-center justify-center mt-0.5 sm:mt-1 mb-auto cursor-pointer group"
+                className="relative w-full max-w-[360px] sm:max-w-[420px] md:max-w-[460px] aspect-[728/930] max-h-[58dvh] sm:max-h-[64dvh] flex-shrink min-h-0 flex items-center justify-center cursor-pointer group"
               >
                 <canvas
                   ref={canvasRef}
@@ -533,7 +532,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                 {loadedCount < 5 && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm rounded-2xl">
                     <div className="w-8 h-8 border-2 border-gold-400 border-t-transparent rounded-full animate-spin mb-3" />
-                    <p className="text-xs text-gold-300 font-khmer tracking-wider">
+                    <p className="text-xs text-gold-300 font-khmer tracking-normal">
                       កំពុងរៀបចំធៀបការបាលី...
                     </p>
                   </div>
@@ -541,7 +540,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
               </motion.div>
 
               {/* Slide 1 Bottom Action Area: Fixed stable height to eliminate layout reflow & canvas stutter */}
-              <div className="w-full h-12 sm:h-14 flex items-center justify-center text-center pb-1 sm:pb-2">
+              <div className="w-full flex-shrink-0 min-h-[3rem] sm:min-h-[3.5rem] flex items-center justify-center text-center px-2 pb-1 sm:pb-2">
                 <AnimatePresence mode="wait">
                   {isScrollUnrolled ? (
                     <motion.button
@@ -553,10 +552,10 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                       whileHover={{ scale: 1.04 }}
                       whileTap={{ scale: 0.96 }}
                       onClick={goToPage2}
-                      className="group relative inline-flex items-center gap-2 px-6 py-2 sm:px-8 sm:py-3 rounded-full font-khmer text-xs sm:text-sm font-bold text-royal-950 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 shadow-xl shadow-gold-500/35 hover:shadow-gold-500/55 transition-all duration-300 cursor-pointer"
+                      className="group relative max-w-full inline-flex items-center justify-center gap-2 px-4 py-2 min-[380px]:px-6 sm:px-8 sm:py-3 rounded-full font-moulpali text-[11px] min-[380px]:text-xs sm:text-sm font-normal text-royal-950 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 shadow-xl shadow-gold-500/35 hover:shadow-gold-500/55 transition-all duration-300 cursor-pointer"
                     >
-                      <span>{lang === 'kh' ? 'ចូលទស្សនាកម្មវិធីមង្គលការ (ទំព័រទី ២)' : 'View Wedding Details (Page 2)'}</span>
-                      <ArrowRight className="w-4 h-4 text-royal-950 group-hover:translate-x-1.5 transition-transform" />
+                      <span className="truncate">{lang === 'kh' ? 'ចូលទស្សនាកម្មវិធីមង្គលការ (ទំព័រទី ២)' : 'View Wedding Details (Page 2)'}</span>
+                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-royal-950 group-hover:translate-x-1.5 transition-transform" />
                       <span className="absolute -inset-1 rounded-full bg-gold-400/35 animate-pulse pointer-events-none -z-10" />
                     </motion.button>
                   ) : (
@@ -566,7 +565,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.18 }}
-                      className="font-khmer text-xs text-gold-300/70 tracking-wide"
+                      className="font-khmer text-xs text-gold-300/70 tracking-normal"
                     >
                       {lang === 'kh' ? 'រំកិលចុះ ឬចុចលើធៀប ដើម្បីបើកធៀបការបាលី' : 'Scroll down or tap to unroll royal scroll'}
                     </motion.span>
@@ -597,7 +596,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
           duration: 0.95,
           ease: [0.65, 0, 0.35, 1],
         }}
-        className={`relative w-full h-full min-h-screen min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-[#020722] select-none p-2 sm:p-3 md:p-4 lg:p-6 ${
+        className={`relative w-full min-h-screen min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-[#020722] select-none px-0 py-0 sm:p-3 md:p-4 lg:p-6 ${
           activePage === 1 && !isTransitioning ? 'hidden' : 'flex'
         }`}
       >
@@ -607,92 +606,134 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
         {/* Ambient Center Glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[900px] h-[520px] sm:h-[900px] bg-gradient-to-r from-gold-500/18 via-gold-400/8 to-transparent rounded-full blur-[150px] pointer-events-none z-0" />
 
-        {/* Full-Screen Luxury Rumdul Golden Arch & Flower Frame (User's Design: page2.webp) */}
+        {/* Full-Screen Luxury Rumdul Golden Arch & Flower Frame (Desktop / Tablet: page2.webp) */}
         <div
           className="hidden sm:block absolute inset-0 bg-contain bg-center bg-no-repeat pointer-events-none z-0 filter drop-shadow-[0_4px_30px_rgba(212,175,55,0.25)]"
           style={{ backgroundImage: `url('${import.meta.env.BASE_URL}elements/page2.webp')` }}
         />
 
-        {/* Mobile Left Rumdul Flower Garland Vine (Hugs Left Edge) */}
-        <img
-          src={`${import.meta.env.BASE_URL}elements/rumdul-garland-left.webp`}
-          alt=""
-          className="sm:hidden absolute left-0 top-0 bottom-0 h-full w-auto max-w-[17vw] object-contain object-left pointer-events-none z-10 opacity-95 filter drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)]"
-        />
+        {/* Mobile Royal Golden Arch & 4-Corner Rumdul Floral Frame (Matches Desktop Aesthetic Without Text Overlap) */}
+        <div className="sm:hidden absolute inset-x-3 top-14 bottom-12 pointer-events-none z-10">
+          {/* Outer architectural gold border & subtle inner hairline */}
+          <div className="absolute inset-0 rounded-2xl border border-gold-400/35 shadow-[inset_0_0_30px_rgba(212,175,55,0.06)]" />
+          <div className="absolute inset-1.5 rounded-xl border border-gold-400/15" />
 
-        {/* Mobile Right Rumdul Flower Garland Vine (Hugs Right Edge) */}
-        <img
-          src={`${import.meta.env.BASE_URL}elements/rumdul-garland-right.webp`}
-          alt=""
-          className="sm:hidden absolute right-0 top-0 bottom-0 h-full w-auto max-w-[17vw] object-contain object-right pointer-events-none z-10 opacity-95 filter drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)]"
-        />
+          {/* Side golden pillar accents */}
+          <div className="absolute left-2.5 top-20 bottom-20 w-[1.5px] bg-gradient-to-b from-transparent via-gold-400/40 to-transparent" />
+          <div className="absolute right-2.5 top-20 bottom-20 w-[1.5px] bg-gradient-to-b from-transparent via-gold-400/40 to-transparent" />
 
-        {/* Top Header Navigation (Audio Button on Left, Language & Menu on Right) */}
-        <header className="relative z-20 flex-shrink-0 flex items-center justify-between px-3 sm:px-6 md:px-8 pt-2 sm:pt-3">
-          <div className="flex items-center gap-2">
+          {/* Top-Left & Top-Right Rumdul Corner Vines */}
+          <img
+            src={`${import.meta.env.BASE_URL}elements/gold-corner-tl.webp`}
+            alt=""
+            className="absolute -top-1 -left-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 filter drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)]"
+          />
+          <img
+            src={`${import.meta.env.BASE_URL}elements/gold-corner-tr.webp`}
+            alt=""
+            className="absolute -top-1 -right-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 filter drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)]"
+          />
+
+          {/* Bottom-Left & Bottom-Right Rumdul Corner Vines (Mirrored) */}
+          <img
+            src={`${import.meta.env.BASE_URL}elements/gold-corner-tl.webp`}
+            alt=""
+            className="absolute -bottom-1 -left-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 scale-y-[-1] filter drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)]"
+          />
+          <img
+            src={`${import.meta.env.BASE_URL}elements/gold-corner-tr.webp`}
+            alt=""
+            className="absolute -bottom-1 -right-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 scale-y-[-1] filter drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)]"
+          />
+
+          {/* Top-Center Crown Rumdul Blossom */}
+          <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center justify-center">
+            <img
+              src={`${import.meta.env.BASE_URL}elements/rumdul-crown-flower.webp`}
+              alt="Rumdul Blossom"
+              className="w-20 min-[380px]:w-24 h-auto object-contain filter drop-shadow-[0_2px_14px_rgba(255,215,0,0.55)]"
+            />
+          </div>
+        </div>
+
+        {/* Top Header Navigation (Consistent with Page 1: Audio & Flower Rain on Left, Language & Menu on Right) */}
+        <header className="relative z-30 flex-shrink-0 flex items-center justify-between px-3 sm:px-6 md:px-8 pt-2.5 sm:pt-3">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <button
               onClick={onToggleMusic}
               aria-label="Toggle background music"
-              className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/60 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white backdrop-blur-sm cursor-pointer shadow-md"
+              className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/75 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white backdrop-blur-sm cursor-pointer shadow-md"
             >
               {isPlayingMusic ? (
-                <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-gold-400 animate-pulse" />
+                <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400 animate-pulse" />
               ) : (
-                <VolumeX className="w-4 h-4 sm:w-5 sm:h-5 text-gold-400/70" />
+                <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400/70" />
               )}
             </button>
+
+            <button
+              onClick={onToggleFlowerRain}
+              aria-label="Toggle Rumdul flower rain"
+              className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border bg-slate-900/75 backdrop-blur-sm transition-all shadow-md cursor-pointer ${
+                isFlowerRainActive
+                  ? 'border-gold-400/60 text-gold-300'
+                  : 'border-slate-700/60 text-slate-500 hover:text-gold-300 hover:border-gold-400/40'
+              }`}
+            >
+              <Flower2
+                className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
+                  isFlowerRainActive ? 'text-gold-300 animate-spin-slow' : 'text-slate-500'
+                }`}
+              />
+            </button>
+
+            <span className="font-moul text-xs sm:text-sm text-gold-300 tracking-wide drop-shadow-md hidden min-[400px]:inline-block">
+              {couple.monogram}
+            </span>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/60 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white text-xs font-khmer backdrop-blur-sm cursor-pointer shadow-md"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/75 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white text-xs font-khmer backdrop-blur-sm cursor-pointer shadow-md"
             >
-              <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400" />
+              <Globe className="w-3.5 h-3.5 text-gold-400" />
               <span className="font-medium">{lang === 'kh' ? 'ខ្មែរ / EN' : 'EN / ខ្មែរ'}</span>
             </button>
 
             <button
               onClick={() => setIsMenuOpen(true)}
-              className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/60 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white backdrop-blur-sm cursor-pointer shadow-md"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/75 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white text-xs font-khmer backdrop-blur-sm cursor-pointer shadow-md"
               aria-label="Open menu"
             >
-              <Menu className="w-4 h-4 sm:w-5 sm:h-5 text-gold-400" />
+              <Menu className="w-3.5 h-3.5 text-gold-400" />
+              <span className="font-medium">{lang === 'kh' ? 'ម៉ឺនុយ' : 'Menu'}</span>
             </button>
           </div>
         </header>
 
-        {/* Center Invitation Content Body (Fills full viewport height with balanced vertical spacing) */}
-        <div className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-8 md:px-12 max-w-4xl lg:max-w-5xl mx-auto my-auto w-full space-y-1 sm:space-y-1.5 md:space-y-2">
-          
-          {/* Mobile Crown Rumdul Blossom (Shown on small screens where large arch is hidden) */}
-          <div className="sm:hidden flex items-center justify-center pt-0.5 pb-0.5">
-            <img
-              src={`${import.meta.env.BASE_URL}elements/rumdul-crown-flower.webp`}
-              alt="Rumdul Blossom"
-              className="w-14 sm:w-16 h-auto object-contain filter drop-shadow-[0_2px_14px_rgba(255,215,0,0.5)]"
-            />
-          </div>
+        {/* Center Invitation Content Body (Fits cleanly inside the royal gold frame on both mobile and desktop) */}
+        <div className="relative z-20 flex-1 min-h-0 flex flex-col items-center justify-center text-center px-7 min-[380px]:px-8 sm:px-16 md:px-20 lg:px-24 max-w-4xl lg:max-w-5xl mx-auto my-auto w-full space-y-2 sm:space-y-2 pt-8 pb-6 sm:py-0">
 
-          {/* Top Diamond Cluster Ornament (from user's element upload) */}
+          {/* Top Diamond Cluster Ornament */}
           <div className="flex items-center justify-center my-0.5 sm:my-1">
             <img
               src={`${import.meta.env.BASE_URL}elements/gold-diamond-cluster.png`}
               alt=""
-              className="w-7 sm:w-10 md:w-12 h-auto opacity-95 mx-auto filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
+              className="w-7 min-[380px]:w-8 sm:w-10 md:w-12 h-auto opacity-95 mx-auto filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
             />
           </div>
 
           {/* Grand Couple Names & 3D Interlocking Rings */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 md:gap-6 my-0.5 sm:my-1">
-            <span className="font-moulpali text-3xl sm:text-5xl md:text-6xl lg:text-[66px] text-white drop-shadow-[0_2px_22px_rgba(255,255,255,0.45)] tracking-wide">
+          <div className="flex items-center justify-center gap-2.5 min-[380px]:gap-3.5 sm:gap-4 md:gap-6 my-0.5 sm:my-1">
+            <span className="font-moulpali text-[26px] min-[380px]:text-3xl min-[420px]:text-[34px] sm:text-5xl md:text-6xl lg:text-[66px] text-white drop-shadow-[0_2px_22px_rgba(255,255,255,0.45)] tracking-normal whitespace-nowrap">
               {lang === 'kh' ? 'សុវណ្ណរ៉ា' : couple.groom.name.split(' ')[1] || couple.groom.name}
             </span>
 
             <motion.div
               animate={{ rotate: [-2, 2, -2], y: [0, -3, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative w-8 sm:w-12 md:w-16 lg:w-20 flex-shrink-0 flex items-center justify-center"
+              className="relative w-8 min-[380px]:w-9 sm:w-12 md:w-16 lg:w-20 flex-shrink-0 flex items-center justify-center"
             >
               <img
                 src={`${import.meta.env.BASE_URL}elements/wedding-rings.png`}
@@ -701,20 +742,20 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
               />
             </motion.div>
 
-            <span className="font-moulpali text-3xl sm:text-5xl md:text-6xl lg:text-[66px] text-white drop-shadow-[0_2px_22px_rgba(255,255,255,0.45)] tracking-wide">
+            <span className="font-moulpali text-[26px] min-[380px]:text-3xl min-[420px]:text-[34px] sm:text-5xl md:text-6xl lg:text-[66px] text-white drop-shadow-[0_2px_22px_rgba(255,255,255,0.45)] tracking-normal whitespace-nowrap">
               {lang === 'kh' ? 'នីសា' : couple.bride.name.split(' ')[1] || couple.bride.name}
             </span>
           </div>
 
           {/* English Names Banner */}
-          <div className="flex items-center justify-center gap-2 sm:gap-3.5 font-serif font-bold tracking-[0.22em] sm:tracking-[0.3em] md:tracking-[0.38em] text-xs sm:text-sm md:text-base lg:text-lg text-gold-300 uppercase drop-shadow">
+          <div className="flex items-center justify-center gap-2 sm:gap-3.5 font-serif font-bold tracking-[0.14em] min-[380px]:tracking-[0.18em] sm:tracking-[0.3em] md:tracking-[0.38em] text-[10px] min-[380px]:text-[11px] sm:text-sm md:text-base lg:text-lg text-gold-300 uppercase drop-shadow whitespace-nowrap">
             <span>{couple.groom.name}</span>
-            <span className="text-gold-400 text-xs sm:text-sm md:text-base">💍</span>
+            <span className="text-gold-400 text-[10px] sm:text-sm md:text-base">💍</span>
             <span>{couple.bride.name}</span>
           </div>
 
           {/* Subtitle / Invitation Text */}
-          <div className="font-moulpali text-[11px] sm:text-xs md:text-sm lg:text-[15px] text-gold-200/90 max-w-2xl mx-auto leading-relaxed text-center px-4 pt-0.5 sm:pt-1.5 drop-shadow tracking-wide">
+          <div className="font-moulpali text-[10.5px] min-[380px]:text-[11.5px] sm:text-xs md:text-sm lg:text-[15px] text-gold-200/90 max-w-2xl mx-auto leading-relaxed text-center pt-0.5 sm:pt-1.5 drop-shadow tracking-normal">
             {lang === 'kh' ? (
               <>
                 <p>សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ចូលរួមជា</p>
@@ -725,41 +766,41 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             )}
           </div>
 
-          {/* Gold Diamond Divider Line (from user's uploaded image) */}
-          <div className="w-full max-w-[280px] sm:max-w-md md:max-w-lg lg:max-w-xl mx-auto py-0.5 sm:py-1.5 flex items-center justify-center">
+          {/* Gold Diamond Divider Line */}
+          <div className="w-full max-w-[220px] min-[380px]:max-w-[260px] sm:max-w-md md:max-w-lg lg:max-w-xl mx-auto py-0.5 sm:py-1.5 flex items-center justify-center">
             <img
               src={`${import.meta.env.BASE_URL}elements/gold-diamond-divider-line.webp`}
               alt=""
-              className="w-full h-auto max-h-3.5 sm:max-h-4.5 md:max-h-5 object-contain opacity-95 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
+              className="w-full h-auto max-h-3 sm:max-h-4.5 md:max-h-5 object-contain opacity-95 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
             />
           </div>
 
-          {/* Primary Wedding Date */}
-          <h3 className="font-moulpali text-xl sm:text-3xl md:text-4xl lg:text-[44px] text-gold-100 drop-shadow-[0_2px_22px_rgba(212,175,55,0.5)] tracking-wide py-0.5">
+          {/* Primary Wedding Date (Single line on mobile & desktop) */}
+          <h3 className="font-moulpali text-[17px] min-[380px]:text-[19px] min-[420px]:text-[21px] sm:text-3xl md:text-4xl lg:text-[44px] text-gold-100 drop-shadow-[0_2px_22px_rgba(212,175,55,0.5)] tracking-normal leading-snug py-0.5 whitespace-nowrap">
             {lang === 'kh' ? 'ថ្ងៃសៅរ៍ ១៥ ខែឧសភា ឆ្នាំ២០២៧' : 'Saturday, May 15, 2027'}
           </h3>
 
           {/* Lunar Calendar Date */}
-          <p className="font-moulpali text-[11px] sm:text-xs md:text-sm text-gold-300/85 tracking-wide drop-shadow">
+          <p className="font-moulpali text-[10px] min-[380px]:text-[11px] sm:text-xs md:text-sm text-gold-300/85 tracking-normal leading-relaxed drop-shadow">
             {lang === 'kh'
               ? (config.event.lunarDate || 'ថ្ងៃសៅរ៍ ១០កើត ខែពិសាខ ឆ្នាំថោះ នព្វស័ក ព.ស. ២៥៧១')
               : 'Saturday, 10th Waxing Moon of Visakha, Year of the Rabbit, B.E. 2571'}
           </p>
 
-          {/* Gold Diamond Divider Line (from user's uploaded image) */}
-          <div className="w-full max-w-[280px] sm:max-w-md md:max-w-lg lg:max-w-xl mx-auto py-0.5 sm:py-1.5 flex items-center justify-center">
+          {/* Gold Diamond Divider Line */}
+          <div className="w-full max-w-[200px] min-[380px]:max-w-[240px] sm:max-w-md md:max-w-lg lg:max-w-xl mx-auto py-0.5 sm:py-1.5 flex items-center justify-center">
             <img
               src={`${import.meta.env.BASE_URL}elements/gold-diamond-divider-line.webp`}
               alt=""
-              className="w-full h-auto max-h-3.5 sm:max-h-4.5 md:max-h-5 object-contain opacity-95 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
+              className="w-full h-auto max-h-3 sm:max-h-4.5 md:max-h-5 object-contain opacity-95 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
             />
           </div>
 
           {/* Venue Tag & View Map */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3.5 text-gold-200 text-xs sm:text-sm md:text-base pt-0.5 sm:pt-1">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 text-gold-200 text-xs sm:text-sm md:text-base pt-0.5 sm:pt-1">
             <div className="inline-flex items-center gap-1.5 sm:gap-2 drop-shadow">
-              <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-gold-400 flex-shrink-0" />
-              <span className="font-moulpali font-normal">
+              <MapPin className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-gold-400 flex-shrink-0" />
+              <span className="font-moulpali font-normal text-[11px] min-[380px]:text-xs sm:text-sm md:text-base">
                 {lang === 'kh' ? 'ទីបញ្ជាការដ្ឋានអង្គរក្ស ទួលក្រសាំង' : event.venue.name}
               </span>
             </div>
@@ -770,7 +811,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                 e.preventDefault();
                 handleNavClick('#location');
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded border border-gold-400/60 hover:border-gold-300 text-gold-300 hover:text-white bg-slate-900/50 hover:bg-gold-500/15 text-xs sm:text-sm font-moulpali transition-all cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded border border-gold-400/60 hover:border-gold-300 text-gold-300 hover:text-white bg-slate-900/50 hover:bg-gold-500/15 text-[11px] sm:text-sm font-moulpali transition-all cursor-pointer shadow-sm"
             >
               <span>{lang === 'kh' ? 'មើលផែនទី' : 'View Map'}</span>
             </a>
@@ -781,35 +822,35 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             <img
               src={`${import.meta.env.BASE_URL}elements/gold-diamond-cluster.png`}
               alt=""
-              className="w-5 sm:w-8 md:w-9 h-auto opacity-90 flex-shrink-0 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]"
+              className="w-4 min-[380px]:w-5 sm:w-8 md:w-9 h-auto opacity-90 flex-shrink-0 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]"
             />
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => handleNavClick('#rsvp')}
-              className="group relative px-8 py-2 sm:px-11 sm:py-2.5 md:px-14 md:py-3 rounded-full font-moulpali text-xs sm:text-base md:text-lg font-normal text-royal-950 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 shadow-xl shadow-gold-500/30 hover:shadow-gold-500/50 transition-all duration-300 cursor-pointer"
+              className="group relative px-5 py-2 min-[380px]:px-7 min-[380px]:py-2.5 sm:px-11 sm:py-2.5 md:px-14 md:py-3 rounded-full font-moulpali text-xs sm:text-base md:text-lg font-normal text-royal-950 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 shadow-xl shadow-gold-500/30 hover:shadow-gold-500/50 transition-all duration-300 cursor-pointer whitespace-nowrap"
             >
               <span>{lang === 'kh' ? 'បញ្ជាក់វត្តមាន' : 'Confirm Attendance (RSVP)'}</span>
             </motion.button>
             <img
               src={`${import.meta.env.BASE_URL}elements/gold-diamond-cluster.png`}
               alt=""
-              className="w-5 sm:w-8 md:w-9 h-auto opacity-90 flex-shrink-0 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]"
+              className="w-4 min-[380px]:w-5 sm:w-8 md:w-9 h-auto opacity-90 flex-shrink-0 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]"
             />
           </div>
 
         </div>
 
         {/* Bottom Scroll Prompt */}
-        <footer className="relative z-20 flex-shrink-0 pt-1 pb-2 sm:pb-3 flex justify-center">
+        <footer className="relative z-20 flex-shrink-0 px-4 pt-1 pb-3 sm:pb-3 flex justify-center">
           <button
             onClick={onScrollDown}
             className="group flex items-center gap-1.5 text-gold-300/70 hover:text-gold-200 transition-colors focus:outline-none cursor-pointer"
           >
-            <span className="font-moulpali text-[10px] sm:text-xs tracking-wide drop-shadow">
+            <span className="font-moulpali text-[10px] sm:text-xs tracking-normal drop-shadow text-center">
               {lang === 'kh' ? 'រំកិលចុះ ដើម្បីទស្សនាកម្មវិធីមង្គលការ & RSVP' : 'Scroll down for wedding program & RSVP'}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400 animate-bounce" />
+            <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0 text-gold-400 animate-bounce" />
           </button>
         </footer>
       </motion.section>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { Heart, Send, CheckCircle2, User, Users, Phone, MessageSquareQuote } from 'lucide-react';
+import { Heart, Send, CheckCircle2, User, Users, Phone, MessageSquareQuote, Sparkles } from 'lucide-react';
 import { rsvpService } from '../services/rsvpService';
 import { RSVPSubmission } from '../types';
 
@@ -54,21 +54,37 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
   };
 
   return (
-    <section className="py-16 px-4 max-w-2xl mx-auto" id="rsvp">
-      <div className="text-center mb-10">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-3">
+    <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-2xl mx-auto relative select-none overflow-hidden" id="rsvp">
+      {/* Background Ambient Glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,480px)] h-[min(90vw,480px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
+
+      {/* Section Header */}
+      <div className="text-center mb-10 sm:mb-14 relative z-10">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm backdrop-blur-sm">
           <Heart className="w-3.5 h-3.5 text-gold-400 fill-gold-400/40" />
-          <span>RSVP</span>
+          <span>Wedding RSVP</span>
+          <Sparkles className="w-3.5 h-3.5 text-gold-400" />
         </div>
-        <h2 className="text-3xl sm:text-4xl font-serif font-bold text-gold-gradient">
-          Will You Join Us?
+
+        <h2 className="font-moulpali text-2xl min-[380px]:text-3xl sm:text-4xl md:text-[42px] text-gold-gradient tracking-normal leading-relaxed sm:leading-loose pt-1 pb-2 mb-2 sm:mb-4 drop-shadow">
+          បញ្ជាក់វត្តមានចូលរួម
         </h2>
-        <p className="text-xs sm:text-sm text-slate-400 mt-2 font-sans">
-          Kindly RSVP by confirming your attendance below
+        <p className="font-script text-2xl sm:text-3xl md:text-4xl text-gold-300 font-normal tracking-wide pt-1 pb-1">
+          Will You Join Us?
+        </p>
+
+        <div className="flex items-center justify-center gap-3 my-4 sm:my-6 text-gold-500/60">
+          <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-r from-transparent to-gold-400/50" />
+          <Heart className="w-4 h-4 text-gold-400 fill-gold-400/40" />
+          <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
+        </div>
+
+        <p className="font-khmer-serif italic text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed mt-2">
+          សូមមេត្តាបំពេញព័ត៌មានខាងក្រោមដើម្បីឱ្យយើងខ្ញុំរៀបចំទទួលបដិសណ្ឋារកិច្ចឱ្យបានសមរម្យ
         </p>
       </div>
 
-      <div className="rounded-3xl p-6 sm:p-8 bg-royal-950/80 gold-border-glow shadow-2xl backdrop-blur-md">
+      <div className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/80 gold-border-glow shadow-2xl backdrop-blur-md relative z-10">
         {submitted ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -78,19 +94,22 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
             <div className="w-16 h-16 rounded-full bg-gold-500/15 border-2 border-gold-400 flex items-center justify-center mx-auto text-gold-300">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-serif font-bold text-gold-200">
-              Thank You, {guestName}!
+            <h3 className="font-moulpali text-xl sm:text-2xl text-gold-200 tracking-normal leading-relaxed">
+              សូមអរគុណ, {guestName}!
             </h3>
-            <p className="text-sm text-slate-300 max-w-md mx-auto">
+            <p className="font-serif text-sm text-gold-300/80 italic">
+              Thank You, {guestName}!
+            </p>
+            <p className="font-khmer text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-relaxed">
               {attending === 'yes'
-                ? "Your response has been warmly received. We can't wait to celebrate this special milestone together!"
-                : "Thank you for letting us know. You will be missed, and we hold your warm wishes in our hearts."}
+                ? "ការបញ្ជាក់វត្តមានរបស់លោកអ្នកត្រូវបានកត់ត្រាដោយក្តីសោមនស្សរីករាយ។ យើងខ្ញុំទន្ទឹងរង់ចាំជួបលោកអ្នកក្នុងថ្ងៃសិរីមង្គលនេះ!"
+                : "សូមអរគុណសម្រាប់ការជូនដំណឹង។ យើងខ្ញុំសូមរក្សានូវក្តីស្រឡាញ់ និងការគោរពរាប់អានជានិច្ច។"}
             </p>
             <button
               onClick={() => setSubmitted(false)}
-              className="text-xs text-gold-400 underline underline-offset-4 hover:text-gold-200 transition-colors mt-4"
+              className="text-xs text-gold-400 underline underline-offset-4 hover:text-gold-200 transition-colors mt-4 cursor-pointer"
             >
-              Update your response
+              កែប្រែចម្លើយឡើងវិញ (Update response)
             </button>
           </motion.div>
         ) : (
@@ -100,31 +119,33 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
               <button
                 type="button"
                 onClick={() => setAttending('yes')}
-                className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-medium transition-all ${
+                className={`py-3 px-3 sm:px-4 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   attending === 'yes'
-                    ? 'bg-gradient-to-r from-gold-500/20 to-gold-400/20 border-gold-400 text-gold-200 shadow-md shadow-gold-500/10'
+                    ? 'bg-gradient-to-r from-gold-500/25 to-gold-400/20 border-gold-400 text-gold-200 shadow-md shadow-gold-500/15'
                     : 'bg-slate-900/60 border-slate-700/60 text-slate-400 hover:border-slate-600'
                 }`}
               >
-                Joyfully Accepts
+                <span className="block font-moulpali text-xs sm:text-sm">ចូលរួម</span>
+                <span className="block text-[10px] sm:text-xs opacity-80 font-serif">Joyfully Accepts</span>
               </button>
               <button
                 type="button"
                 onClick={() => setAttending('no')}
-                className={`py-3 px-4 rounded-xl border text-xs sm:text-sm font-medium transition-all ${
+                className={`py-3 px-3 sm:px-4 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   attending === 'no'
-                    ? 'bg-gradient-to-r from-rose-500/20 to-rose-400/20 border-rose-400 text-rose-200 shadow-md'
+                    ? 'bg-gradient-to-r from-rose-500/25 to-rose-400/20 border-rose-400 text-rose-200 shadow-md'
                     : 'bg-slate-900/60 border-slate-700/60 text-slate-400 hover:border-slate-600'
                 }`}
               >
-                Regretfully Declines
+                <span className="block font-moulpali text-xs sm:text-sm">មិនអាចចូលរួម</span>
+                <span className="block text-[10px] sm:text-xs opacity-80 font-serif">Regretfully Declines</span>
               </button>
             </div>
 
             {/* Guest Name */}
             <div>
               <label className="block text-xs font-serif uppercase tracking-wider text-gold-300/80 mb-1.5">
-                Your Full Name *
+                ឈ្មោះភ្ញៀវកិត្តិយស / Full Name *
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -133,7 +154,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
                 <input
                   type="text"
                   required
-                  placeholder="e.g. លោក និងលោកស្រី / Mr. &amp; Mrs."
+                  placeholder="ឧទាហរណ៍៖ លោក និងលោកស្រី / Mr. &amp; Mrs."
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-gold-500/30 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm transition-colors"
@@ -146,7 +167,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
                 {/* Number of Guests */}
                 <div>
                   <label className="block text-xs font-serif uppercase tracking-wider text-gold-300/80 mb-1.5">
-                    Number of Attendees
+                    ចំនួនអ្នកចូលរួម / Guests
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -155,13 +176,13 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
                     <select
                       value={guestCount}
                       onChange={(e) => setGuestCount(Number(e.target.value))}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-gold-500/30 text-slate-100 focus:outline-none focus:border-gold-400 text-sm transition-colors appearance-none"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-gold-500/30 text-slate-100 focus:outline-none focus:border-gold-400 text-sm transition-colors appearance-none cursor-pointer"
                     >
-                      <option value={1}>1 Guest (Just Me)</option>
-                      <option value={2}>2 Guests (With Partner)</option>
-                      <option value={3}>3 Guests (Family)</option>
-                      <option value={4}>4 Guests (Family)</option>
-                      <option value={5}>5+ Guests</option>
+                      <option value={1}>1 នាក់ / 1 Guest (Just Me)</option>
+                      <option value={2}>2 នាក់ / 2 Guests (With Partner)</option>
+                      <option value={3}>3 នាក់ / 3 Guests (Family)</option>
+                      <option value={4}>4 នាក់ / 4 Guests (Family)</option>
+                      <option value={5}>5 នាក់ឡើងទៅ / 5+ Guests</option>
                     </select>
                   </div>
                 </div>
@@ -169,7 +190,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
                 {/* Contact Phone (Optional) */}
                 <div>
                   <label className="block text-xs font-serif uppercase tracking-wider text-gold-300/80 mb-1.5">
-                    Phone / Telegram (Optional)
+                    លេខទូរស័ព្ទ / Phone (Optional)
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -190,7 +211,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
             {/* Wishes & Blessings */}
             <div>
               <label className="block text-xs font-serif uppercase tracking-wider text-gold-300/80 mb-1.5">
-                Send Wishes &amp; Blessings to the Couple
+                ពាក្យជូនពរដល់គូស្វាមីភរិយាថ្មី / Wishes &amp; Blessings
               </label>
               <div className="relative">
                 <div className="absolute top-3.5 left-3.5 pointer-events-none text-slate-400">
@@ -198,7 +219,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
                 </div>
                 <textarea
                   rows={3}
-                  placeholder="Share a heartfelt message or congratulation..."
+                  placeholder="សរសេរពាក្យជូនពរនៅទីនេះ / Write your heartfelt message..."
                   value={wishes}
                   onChange={(e) => setWishes(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-gold-500/30 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm transition-colors resize-none"
@@ -210,10 +231,10 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 px-6 rounded-xl font-serif font-bold text-royal-950 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 hover:brightness-110 shadow-lg shadow-gold-500/25 transition-all flex items-center justify-center gap-2 text-sm sm:text-base disabled:opacity-50"
+              className="w-full py-3.5 px-4 sm:px-6 rounded-xl font-moulpali font-normal text-royal-950 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 hover:brightness-110 shadow-lg shadow-gold-500/25 transition-all flex items-center justify-center gap-2 text-xs sm:text-base disabled:opacity-50 cursor-pointer"
             >
               <Send className="w-4 h-4" />
-              <span>{isSubmitting ? 'Confirming...' : 'Submit RSVP & Wishes'}</span>
+              <span>{isSubmitting ? 'កំពុងបញ្ជាក់...' : 'បញ្ជាក់វត្តមាន • Submit RSVP'}</span>
             </button>
           </form>
         )}

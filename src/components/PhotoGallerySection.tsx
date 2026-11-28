@@ -64,26 +64,26 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
   }, [selectedIndex, handlePrev, handleNext]);
 
   return (
-    <section ref={sectionRef} id="gallery" className="py-20 px-4 max-w-6xl mx-auto relative select-none">
+    <section ref={sectionRef} id="gallery" className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-6xl mx-auto relative select-none overflow-hidden">
       {/* Ambient Lighting */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,550px)] h-[min(90vw,550px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
 
       {/* Section Header */}
-      <div className="text-center mb-12 relative z-10">
+      <div className="text-center mb-10 sm:mb-12 relative z-10">
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5">
           <Camera className="w-3.5 h-3.5 text-gold-400" />
           <span>Our Memories</span>
           <Sparkles className="w-3.5 h-3.5 text-gold-400" />
         </div>
 
-        <h2 className="font-moulpali text-3xl sm:text-4xl text-gold-gradient tracking-normal leading-relaxed sm:leading-loose pt-1 pb-2 mb-3 sm:mb-4 drop-shadow">
+        <h2 className="font-moulpali text-2xl min-[380px]:text-3xl sm:text-4xl text-gold-gradient tracking-normal leading-relaxed sm:leading-loose pt-1 pb-2 mb-2 sm:mb-4 drop-shadow">
           រូបថតអនុស្សាវរីយ៍
         </h2>
         <p className="font-script text-2xl sm:text-3xl text-gold-300 font-normal tracking-wide pt-1 pb-1">
           Sweet Pre-Wedding Moments
         </p>
 
-        <div className="flex items-center justify-center gap-3 my-5 sm:my-6 text-gold-500/60">
+        <div className="flex items-center justify-center gap-3 my-4 sm:my-6 text-gold-500/60">
           <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-r from-transparent to-gold-400/50" />
           <Heart className="w-3.5 h-3.5 text-gold-400 fill-gold-400/40" />
           <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
@@ -120,12 +120,12 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
 
               <div className="transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
                 {item.khmerTitle && (
-                  <p className="font-khmer text-xs sm:text-sm font-bold text-gold-200">
+                  <p className="font-moulpali text-xs sm:text-sm text-gold-200 tracking-normal leading-relaxed">
                     {item.khmerTitle}
                   </p>
                 )}
                 {item.title && (
-                  <p className="text-[11px] font-serif text-slate-300 line-clamp-1">
+                  <p className="text-[11px] font-serif text-slate-300 line-clamp-1 mt-0.5">
                     {item.title}
                   </p>
                 )}
@@ -170,10 +170,10 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
                 e.stopPropagation();
                 handlePrev();
               }}
-              className="absolute left-2 sm:left-6 z-30 w-11 h-11 rounded-full bg-slate-900/80 border border-gold-500/30 text-gold-300 hover:text-white hover:border-gold-300 flex items-center justify-center shadow-xl backdrop-blur-md transition-all"
+              className="absolute left-2 sm:left-6 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/80 border border-gold-500/30 text-gold-300 hover:text-white hover:border-gold-300 flex items-center justify-center shadow-xl backdrop-blur-md transition-all"
               aria-label="Previous photo"
             >
-              <ChevronLeft className="w-6 h-6" />
+              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
 
             {/* Next Button */}
@@ -182,10 +182,10 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
                 e.stopPropagation();
                 handleNext();
               }}
-              className="absolute right-2 sm:right-6 z-30 w-11 h-11 rounded-full bg-slate-900/80 border border-gold-500/30 text-gold-300 hover:text-white hover:border-gold-300 flex items-center justify-center shadow-xl backdrop-blur-md transition-all"
+              className="absolute right-2 sm:right-6 z-30 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-900/80 border border-gold-500/30 text-gold-300 hover:text-white hover:border-gold-300 flex items-center justify-center shadow-xl backdrop-blur-md transition-all"
               aria-label="Next photo"
             >
-              <ChevronRight className="w-6 h-6" />
+              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
 
             {/* Center Active Image */}
@@ -208,7 +208,7 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
               {(gallery[selectedIndex].khmerTitle || gallery[selectedIndex].caption) && (
                 <div className="mt-3 text-center px-4">
                   {gallery[selectedIndex].khmerTitle && (
-                    <p className="font-khmer text-sm sm:text-base font-bold text-gold-200">
+                    <p className="font-moulpali text-sm sm:text-base text-gold-200 tracking-normal leading-relaxed">
                       {gallery[selectedIndex].khmerTitle}
                     </p>
                   )}
