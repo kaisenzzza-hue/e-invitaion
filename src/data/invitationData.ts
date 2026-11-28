@@ -23,9 +23,8 @@ export const invitationData: InvitationConfig = {
     khmerSubtitle: "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស",
     date: "Saturday, May 15, 2027",
     khmerDate: "ថ្ងៃសៅរ៍ ១៥ ខែឧសភា ឆ្នាំ២០២៧",
-    lunarDate: "ថ្ងៃសៅរ៍ ១០កើត ខែពិសាខ ឆ្នាំថោះ បញ្ចស័ក ព.ស. ២៥៧១",
+    lunarDate: "ថ្ងៃសៅរ៍ ១០កើត ខែពិសាខ ឆ្នាំថោះ នព្វស័ក ព.ស. ២៥៧១",
     targetDate: new Date("2027-05-15T17:00:00+07:00"),
-    coverImage: `${import.meta.env.BASE_URL}images/hero-cover.jpg`,
     venue: {
       name: "Tuol Krasang Bodyguard Headquarters",
       khmerName: "ទីបញ្ជាការដ្ឋានអង្គរក្ស ទួលក្រសាំង",
@@ -36,9 +35,9 @@ export const invitationData: InvitationConfig = {
     },
   },
   audio: {
-    url: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-wedding-piano-112191.mp3",
-    title: "Royal Khmer Wedding Melody",
-    artist: "Traditional Acoustic Strings",
+    url: `${import.meta.env.BASE_URL}music.mp3`,
+    title: "បទ៖ គូគ្រង (Kou Krong)",
+    artist: "Khmer Traditional Wedding Melody",
   },
   gallery: [
     {

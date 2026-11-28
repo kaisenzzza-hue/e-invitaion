@@ -70,26 +70,26 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
 
       {/* Section Header */}
       <div className="text-center mb-12 relative z-10">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-3">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5">
           <Camera className="w-3.5 h-3.5 text-gold-400" />
           <span>Our Memories</span>
           <Sparkles className="w-3.5 h-3.5 text-gold-400" />
         </div>
 
-        <h2 className="font-moul text-3xl sm:text-4xl text-gold-gradient tracking-wide mb-2 drop-shadow">
+        <h2 className="font-moulpali text-3xl sm:text-4xl text-gold-gradient tracking-normal leading-relaxed sm:leading-loose pt-1 pb-2 mb-3 sm:mb-4 drop-shadow">
           រូបថតអនុស្សាវរីយ៍
         </h2>
-        <p className="font-script text-2xl sm:text-3xl text-gold-300 font-normal tracking-wide">
+        <p className="font-script text-2xl sm:text-3xl text-gold-300 font-normal tracking-wide pt-1 pb-1">
           Sweet Pre-Wedding Moments
         </p>
 
-        <div className="flex items-center justify-center gap-3 my-4 text-gold-500/60">
+        <div className="flex items-center justify-center gap-3 my-5 sm:my-6 text-gold-500/60">
           <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-r from-transparent to-gold-400/50" />
           <Heart className="w-3.5 h-3.5 text-gold-400 fill-gold-400/40" />
           <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
         </div>
 
-        <p className="font-khmer-serif italic text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+        <p className="font-khmer-serif italic text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed mt-2">
           អនុស្សាវរីយ៍ផ្អែមល្ហែម នៃដំណើរស្នេហាឆ្ពោះទៅកាន់ថ្ងៃពិសេសនៃជីវិត
         </p>
       </div>

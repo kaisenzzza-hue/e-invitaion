@@ -70,7 +70,7 @@ export interface InvitationConfig {
     khmerDate: string;
     lunarDate: string;
     targetDate: Date;
-    coverImage: string;
+    coverImage?: string;
     venue: {
       name: string;
       khmerName: string;
