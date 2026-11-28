@@ -1,6 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Clock, MapPin, Sparkles, Calendar, Heart } from 'lucide-react';
+import { Clock, MapPin, Sparkles, Calendar, Heart, Sun, MoonStar } from 'lucide-react';
 import { TimelineEvent } from '../types';
 
 interface EventTimelineProps {
@@ -9,12 +8,15 @@ interface EventTimelineProps {
 
 export const EventTimeline: React.FC<EventTimelineProps> = ({ events }) => {
   return (
-    <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-4xl mx-auto relative select-none overflow-hidden">
+    <section
+      id="timeline"
+      className="program-section py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-4xl mx-auto relative select-none overflow-hidden"
+    >
       {/* Background Ambient Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
 
       {/* Section Header */}
-      <div className="text-center mb-10 sm:mb-16 relative z-10">
+      <div className="program-heading text-center mb-10 sm:mb-16 relative z-10">
         <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm backdrop-blur-sm">
           <Calendar className="w-3.5 h-3.5 text-gold-400" />
           <span>Program of Events</span>
@@ -40,65 +42,82 @@ export const EventTimeline: React.FC<EventTimelineProps> = ({ events }) => {
       </div>
 
       {/* Timeline List */}
-      <div className="relative pl-5 sm:pl-10 border-l-2 border-gold-400/40 space-y-6 sm:space-y-10 z-10">
-        {events.map((item, index) => (
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: index * 0.1, duration: 0.5 }}
-            className="relative group"
-          >
-            {/* Timeline node icon */}
-            <div className="absolute -left-[27px] sm:-left-[47px] top-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-royal-950 border-2 border-gold-400 flex items-center justify-center shadow-lg shadow-gold-500/30 group-hover:scale-110 transition-transform">
-              <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-gold-400" />
-            </div>
+      <ol className="program-list relative space-y-6 sm:space-y-9 z-10">
+        {events.map((item, idx) => {
+          const isEvening = item.time.toUpperCase().includes('PM');
+          const stepNumber = String(idx + 1).padStart(2, '0');
 
-            {/* Event Content Card (Borderless) */}
-            <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/65 hover:bg-royal-950/85 transition-all duration-300 shadow-xl backdrop-blur-md">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-lg bg-gold-500/15 text-gold-300 border border-gold-400/30">
-                  <Clock className="w-3.5 h-3.5 text-gold-400" />
-                  <span className="font-khmer">{item.khmerTime || item.time}</span>
-                  <span className="text-gold-400/60 font-normal">({item.time})</span>
-                </span>
+          return (
+            <li key={item.time + item.title} className="program-event relative group">
+              <span className="program-joint" aria-hidden="true" />
 
-                {item.location && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-slate-300">
-                    <MapPin className="w-3.5 h-3.5 text-gold-400" />
-                    <span>{item.location}</span>
-                  </span>
+              {/* Event Content Card connected to vine via side brass eyelet */}
+              <div className="program-card relative p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/75 hover:bg-royal-950/90 border border-gold-500/25 hover:border-gold-400/55 transition-all duration-300 shadow-xl backdrop-blur-md">
+                <span className="program-eyelet" aria-hidden="true" />
+
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gold-500/15 border border-gold-400/35 text-[10px] font-serif font-bold text-gold-300">
+                      {stepNumber}
+                    </span>
+
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-lg bg-gold-500/15 text-gold-200 border border-gold-400/30">
+                      <Clock className="w-3.5 h-3.5 text-gold-400" />
+                      <span className="font-khmer">{item.khmerTime || item.time}</span>
+                      <span className="text-gold-400/70 font-normal">({item.time})</span>
+                    </span>
+
+                    <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-900/70 border border-gold-500/20 text-gold-300/80">
+                      {isEvening ? (
+                        <>
+                          <MoonStar className="w-3 h-3 text-gold-300" />
+                          <span>Evening</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sun className="w-3 h-3 text-amber-300" />
+                          <span>Morning</span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+
+                  {item.location && (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-slate-300">
+                      <MapPin className="w-3.5 h-3.5 text-gold-400 flex-shrink-0" />
+                      <span>{item.location}</span>
+                    </span>
+                  )}
+                </div>
+
+                {/* Khmer Event Title */}
+                <h3 className="font-moulpali text-base sm:text-xl text-gold-100 group-hover:text-gold-300 transition-colors tracking-normal leading-relaxed">
+                  {item.khmerTitle || item.title}
+                </h3>
+
+                {/* English Sub-title */}
+                {item.khmerTitle && (
+                  <p className="font-serif text-xs sm:text-sm text-gold-300/85 italic mt-0.5">
+                    {item.title}
+                  </p>
                 )}
+
+                {/* Khmer Description */}
+                {item.khmerDescription && (
+                  <p className="font-khmer text-xs sm:text-sm text-slate-200 mt-2.5 leading-relaxed">
+                    {item.khmerDescription}
+                  </p>
+                )}
+
+                {/* English Description */}
+                <p className="text-[11px] sm:text-xs text-slate-400 font-sans mt-1 leading-relaxed">
+                  {item.description}
+                </p>
               </div>
-
-              {/* Khmer Event Title */}
-              <h3 className="font-moulpali text-base sm:text-xl text-gold-100 group-hover:text-gold-300 transition-colors tracking-normal leading-relaxed">
-                {item.khmerTitle || item.title}
-              </h3>
-
-              {/* English Sub-title */}
-              {item.khmerTitle && (
-                <p className="font-serif text-xs sm:text-sm text-gold-300/80 italic mt-0.5">
-                  {item.title}
-                </p>
-              )}
-
-              {/* Khmer Description */}
-              {item.khmerDescription && (
-                <p className="font-khmer text-xs sm:text-sm text-slate-200 mt-2 leading-relaxed">
-                  {item.khmerDescription}
-                </p>
-              )}
-
-              {/* English Description */}
-              <p className="text-[11px] sm:text-xs text-slate-400 font-sans mt-1 leading-relaxed">
-                {item.description}
-              </p>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Heart, Send, CheckCircle2, User, Users, Phone, MessageSquareQuote, Sparkles } from 'lucide-react';
@@ -11,9 +11,13 @@ interface RSVPFormProps {
 }
 
 export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitted }) => {
-  const [guestName, setGuestName] = useState<string>(
-    initialGuestName ? decodeURIComponent(initialGuestName) : ''
-  );
+  const [guestName, setGuestName] = useState<string>(initialGuestName || '');
+
+  useEffect(() => {
+    if (initialGuestName) {
+      setGuestName(initialGuestName);
+    }
+  }, [initialGuestName]);
   const [attending, setAttending] = useState<'yes' | 'no'>('yes');
   const [guestCount, setGuestCount] = useState<number>(1);
   const [phone, setPhone] = useState<string>('');
@@ -84,7 +88,8 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
         </p>
       </div>
 
-      <div className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/80 gold-border-glow shadow-2xl backdrop-blur-md relative z-10">
+      <div data-vine-anchor className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/80 gold-border-glow shadow-2xl backdrop-blur-md relative z-10">
+        <span className="vine-section-eyelet" aria-hidden="true" />
         {submitted ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}

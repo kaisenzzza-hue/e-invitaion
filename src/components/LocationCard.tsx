@@ -48,11 +48,13 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
+        data-vine-anchor
         className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/80 gold-border-glow shadow-2xl backdrop-blur-md relative z-10"
       >
+        <span className="vine-section-eyelet" aria-hidden="true" />
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-gold-500/20">
           <div>
             <div className="flex items-center gap-2 text-gold-400 text-xs font-semibold uppercase tracking-wider mb-2">

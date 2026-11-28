@@ -42,7 +42,8 @@ export const GuestbookWall: React.FC<GuestbookWallProps> = ({ wishes }) => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 relative z-10">
+      <div data-vine-anchor className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 relative z-10 pt-3">
+        <span className="vine-section-eyelet vine-section-eyelet-rail" aria-hidden="true" />
         {itemsWithMessage.map((item, idx) => (
           <motion.div
             key={item.id || idx}

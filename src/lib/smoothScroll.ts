@@ -47,6 +47,7 @@ export function stopLenis(): void {
 export function startLenis(): void {
   if (lenisInstance) {
     lenisInstance.start();
+    ScrollTrigger.refresh();
   }
 }
 

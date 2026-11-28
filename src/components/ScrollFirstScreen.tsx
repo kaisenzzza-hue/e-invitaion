@@ -17,7 +17,7 @@ interface ScrollFirstScreenProps {
 }
 
 const TOTAL_FRAMES = 193;
-const FRAME_PREFIX = '/frames-transparent/scroll-';
+const FRAME_PREFIX = import.meta.env.BASE_URL + 'frames-transparent/scroll-';
 
 // Bounding box cropping parameters across all 193 frames (actual bbox x: 22..737, y: 225..1145)
 // Removes blank transparent void so the scroll fills its canvas tightly with minimal padding
@@ -323,6 +323,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
   // SILKY-SMOOTH TWO-PANEL SYNCHRONIZED TRANSITION TO PAGE 2
   const goToPage2 = () => {
     if (isTransitioning) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     setIsTransitioning(true);
 
     // After animation duration (950ms), switch activePage to 2 and unlock scroll
@@ -401,11 +402,11 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             onWheel={handleWheel}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
-            className="fixed inset-0 z-50 w-full h-full min-h-[100dvh] overflow-hidden bg-[#070b14] select-none flex flex-col justify-between"
+            className="fixed inset-0 z-50 w-full h-full min-h-[100dvh] overflow-hidden bg-transparent select-none flex flex-col justify-between"
           >
             {/* Background Ambience */}
             <div className="absolute inset-0 z-0 pointer-events-none">
-              <div className="absolute inset-0 bg-gradient-to-b from-[#060911] via-[#0b101d] to-[#060a12]" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#060911]/68 via-[#0b101d]/55 to-[#060a12]/72" />
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[800px] h-[520px] sm:h-[800px] bg-gradient-to-r from-gold-500/22 via-gold-400/12 to-transparent rounded-full blur-[140px]" />
               <div className="absolute top-6 left-6 w-12 sm:w-16 h-12 sm:h-16 border-t-2 border-l-2 border-gold-400/20 rounded-tl-xl" />
               <div className="absolute top-6 right-6 w-12 sm:w-16 h-12 sm:h-16 border-t-2 border-r-2 border-gold-400/20 rounded-tr-xl" />
@@ -497,22 +498,26 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                   initial={{ opacity: 0, scale: 0.95, y: -4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
-                  className="relative mt-1.5 mb-0.5 py-1.5 px-5 sm:px-6 rounded-xl bg-gradient-to-r from-royal-950/95 via-slate-900/95 to-royal-950/95 border border-gold-400/40 shadow-xl shadow-gold-500/10 backdrop-blur-md max-w-[260px] min-[380px]:max-w-xs sm:max-w-sm mx-auto text-center overflow-hidden"
+                  className="relative mt-2 mb-0.5 py-2 px-6 sm:px-8 rounded-xl bg-gradient-to-r from-royal-950/90 via-slate-900/90 to-royal-950/90 border border-gold-400/45 shadow-xl shadow-gold-500/15 backdrop-blur-md min-w-[220px] max-w-[320px] sm:max-w-[420px] mx-auto text-center overflow-hidden"
                 >
-                  <div className="absolute top-1 left-2 text-gold-500/35 text-[9px]">❖</div>
-                  <div className="absolute top-1 right-2 text-gold-500/35 text-[9px]">❖</div>
-                  <div className="absolute bottom-1 left-2 text-gold-500/35 text-[9px]">❖</div>
-                  <div className="absolute bottom-1 right-2 text-gold-500/35 text-[9px]">❖</div>
+                  <div className="absolute top-1.5 left-2.5 text-gold-500/40 text-[9px]">❖</div>
+                  <div className="absolute top-1.5 right-2.5 text-gold-500/40 text-[9px]">❖</div>
+                  <div className="absolute bottom-1.5 left-2.5 text-gold-500/40 text-[9px]">❖</div>
+                  <div className="absolute bottom-1.5 right-2.5 text-gold-500/40 text-[9px]">❖</div>
 
-                  <div className="flex items-center justify-center gap-1.5 text-[9px] sm:text-[10px] font-moulpali tracking-normal text-gold-400/90 mb-0.5">
-                    <UserCheck className="w-3 h-3 text-gold-400" />
+                  <div className="flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-moulpali tracking-normal text-gold-400/90 mb-1">
+                    <UserCheck className="w-3.5 h-3.5 text-gold-400" />
                     <span>{lang === 'kh' ? 'សូមគោរពអញ្ជើញ' : 'Cordially Inviting'}</span>
                   </div>
 
-                  <h2 className="font-moulpali text-xs sm:text-base text-gold-gradient tracking-normal drop-shadow">
-                    {guestName
-                      ? decodeURIComponent(guestName)
-                      : (lang === 'kh' ? 'ភ្ញៀវកិត្តិយសដ៏ខ្ពង់ខ្ពស់' : 'Honored Guest & Family')}
+                  <h2
+                    className={`${
+                      guestName && /^[\x00-\x7F]+$/.test(guestName)
+                        ? 'font-serif font-semibold tracking-wide text-sm sm:text-lg'
+                        : 'font-moulpali text-xs sm:text-base tracking-normal'
+                    } text-gold-gradient leading-relaxed py-0.5 drop-shadow`}
+                  >
+                    {guestName || (lang === 'kh' ? 'ភ្ញៀវកិត្តិយសដ៏ខ្ពង់ខ្ពស់' : 'Honored Guest & Family')}
                   </h2>
                 </motion.div>
               </div>
@@ -596,12 +601,12 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
           duration: 0.95,
           ease: [0.65, 0, 0.35, 1],
         }}
-        className={`relative w-full min-h-screen min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-[#020722] select-none px-0 py-0 sm:p-3 md:p-4 lg:p-6 ${
+        className={`relative z-10 w-full min-h-screen min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-transparent select-none px-0 py-0 sm:p-3 md:p-4 lg:p-6 ${
           activePage === 1 && !isTransitioning ? 'hidden' : 'flex'
         }`}
       >
-        {/* Deep Royal Navy Gradient Canvas */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#020617] via-[#030925] to-[#010414] pointer-events-none z-0" />
+        {/* Deep Royal Navy Translucent Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/58 via-[#030925]/48 to-[#010414]/65 pointer-events-none z-0" />
 
         {/* Ambient Center Glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[900px] h-[520px] sm:h-[900px] bg-gradient-to-r from-gold-500/18 via-gold-400/8 to-transparent rounded-full blur-[150px] pointer-events-none z-0" />

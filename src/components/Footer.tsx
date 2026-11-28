@@ -27,7 +27,7 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
   };
 
   return (
-    <footer className="pt-14 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 text-center border-t border-gold-500/20 bg-royal-950/70 relative select-none overflow-hidden">
+    <footer className="pt-14 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 text-center border-t border-gold-500/20 bg-royal-950/45 backdrop-blur-[2px] relative select-none overflow-hidden">
       <div className="max-w-2xl mx-auto space-y-5 sm:space-y-6">
         <button
           onClick={handleAddToCalendar}
@@ -37,33 +37,39 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
           <span>បន្ថែមទៅប្រតិទិន • Add to Google Calendar</span>
         </button>
 
-        <div className="space-y-2.5 sm:space-y-3 pt-2">
-          {/* Khmer Couple Names */}
-          <h3 className="font-moulpali text-xl min-[380px]:text-2xl sm:text-3xl text-gold-gradient tracking-normal leading-relaxed drop-shadow">
-            {couple.groom.khmerName} 💍 {couple.bride.khmerName}
-          </h3>
+        {/* Couple & Blessing block framed inside the closing botanical vine heart */}
+        <div
+          data-vine-heart-anchor
+          className="relative mx-auto w-full max-w-[340px] sm:max-w-[540px] pt-24 pb-16 px-8 sm:pt-28 sm:pb-20 sm:px-20"
+        >
+          <div className="space-y-2 sm:space-y-2.5">
+            {/* Khmer Couple Names (extra line-height & padding preserves Moulpali top vowel marks) */}
+            <h3 className="font-moulpali text-base min-[380px]:text-lg sm:text-2xl text-gold-gradient tracking-normal leading-[2.1] pt-2 pb-1 drop-shadow">
+              {couple.groom.khmerName} 💍 {couple.bride.khmerName}
+            </h3>
 
-          {/* English Couple Names */}
-          <p className="font-serif font-bold tracking-[0.16em] sm:tracking-[0.25em] text-xs sm:text-sm text-gold-300 uppercase">
-            {couple.groom.name} &amp; {couple.bride.name}
-          </p>
+            {/* English Couple Names */}
+            <p className="font-serif font-bold tracking-[0.12em] sm:tracking-[0.22em] text-[10px] sm:text-xs text-gold-300 uppercase">
+              {couple.groom.name} &amp; {couple.bride.name}
+            </p>
 
-          {/* English Script Subtitle */}
-          <p className="font-script text-2xl sm:text-3xl text-gold-300 font-normal">
-            Forever &amp; Always
-          </p>
+            {/* English Script Subtitle */}
+            <p className="font-script text-xl sm:text-2xl text-gold-300 font-normal">
+              Forever &amp; Always
+            </p>
 
-          {/* Polite Khmer message */}
-          <p className="font-khmer text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed pt-1">
-            សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមាន និងពាក្យជូនពរដ៏វិសេសវិសាលរបស់លោកអ្នក!
-          </p>
-        </div>
+            {/* Polite Khmer message */}
+            <p className="font-khmer text-[11px] sm:text-xs text-slate-300 max-w-[195px] sm:max-w-[270px] mx-auto leading-relaxed pt-0.5">
+              សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមាន និងពាក្យជូនពរដ៏វិសេសវិសាលរបស់លោកអ្នក!
+            </p>
+          </div>
 
-        {/* Royal Gold Heart Divider */}
-        <div className="flex items-center justify-center gap-3 my-4 text-gold-500/60">
-          <span className="w-12 sm:w-16 h-[1px] bg-gradient-to-r from-transparent to-gold-400/50" />
-          <Heart className="w-4 h-4 text-gold-400 fill-gold-400/40" />
-          <span className="w-12 sm:w-16 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
+          {/* Royal Gold Heart Divider */}
+          <div className="flex items-center justify-center gap-3 mt-3.5 text-gold-500/60">
+            <span className="w-8 sm:w-12 h-[1px] bg-gradient-to-r from-transparent to-gold-400/50" />
+            <Heart className="w-3.5 h-3.5 text-gold-400 fill-gold-400/40" />
+            <span className="w-8 sm:w-12 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
+          </div>
         </div>
 
         <button

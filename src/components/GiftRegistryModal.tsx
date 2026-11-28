@@ -46,7 +46,8 @@ export const GiftRegistryModal: React.FC<GiftRegistryModalProps> = ({ accounts }
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-2xl mx-auto relative z-10">
+      <div data-vine-anchor className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-2xl mx-auto relative z-10 pt-3">
+        <span className="vine-section-eyelet vine-section-eyelet-rail" aria-hidden="true" />
         {accounts.map((bank, index) => (
           <div
             key={index}

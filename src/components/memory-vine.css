@@ -1,0 +1,696 @@
+.memory-journey {
+  position: relative;
+  isolation: isolate;
+  --vine-sway: 0deg;
+}
+
+.memory-journey > #countdown {
+  position: relative;
+  z-index: 2;
+}
+
+.story-and-program {
+  position: relative;
+}
+
+.memory-vine {
+  position: absolute;
+  top: -72px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 72px);
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+}
+
+/* Multi-layered organic vine paths (1000 pathLength scale prevents WebKit dash artifacts) */
+.memory-vine path[pathLength] {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1005 1005;
+  stroke-dashoffset: 1005;
+  transition: filter 0.35s ease, opacity 0.35s ease;
+}
+
+.memory-vine .vine-layer-aura {
+  stroke: rgba(218, 178, 94, 0.2);
+  stroke-width: 10;
+}
+
+.memory-vine .vine-layer-bark {
+  stroke: url(#vine-bark-grad);
+  stroke-width: 4.5;
+}
+
+.memory-vine .vine-layer-sheen {
+  stroke: url(#vine-sheen-grad);
+  stroke-width: 1.65;
+  opacity: 0.92;
+}
+
+/* Thinner arching branches for hanging photo frames */
+.memory-vine .is-twig .vine-layer-aura {
+  stroke-width: 6.5;
+  stroke: rgba(235, 204, 128, 0.16);
+}
+
+.memory-vine .is-twig .vine-layer-bark {
+  stroke-width: 2.8;
+}
+
+.memory-vine .is-twig .vine-layer-sheen {
+  stroke-width: 1.15;
+}
+
+/* Delicate secondary curling tendrils */
+.memory-vine .vine-tendril {
+  stroke: #b5a157;
+  stroke-width: 1.15;
+  opacity: 0.85;
+}
+
+/* Highlighted segment when hovering/tapping its photo card or connected section */
+.vine-twig-group.is-highlighted .vine-layer-aura,
+.gallery-link-group.is-highlighted .vine-layer-aura {
+  stroke: rgba(255, 224, 144, 0.45);
+}
+
+.vine-twig-group.is-highlighted .vine-layer-sheen,
+.gallery-link-group.is-highlighted .vine-layer-sheen {
+  stroke: #fff0ba;
+  filter: drop-shadow(0 0 6px rgba(246, 214, 128, 0.7));
+}
+
+.vine-flower-node.is-highlighted .vine-blossom-halo {
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+.vine-flower-node.is-highlighted .vine-blossom-img {
+  filter: drop-shadow(0 0 12px rgba(255, 225, 140, 0.65));
+}
+
+/* Organic growth reveal on leaves, buds, and blossoms */
+.vine-growth {
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+
+.vine-growth > g,
+.vine-growth > circle {
+  transform-origin: 0 0;
+  transform: scale(0.18) rotate(-14deg);
+  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.vine-growth.is-grown {
+  opacity: 1;
+}
+
+.vine-growth.is-grown > g,
+.vine-growth.is-grown > circle {
+  transform: scale(1) rotate(0deg);
+}
+
+/* Gentle continuous breeze sway for grown leaves */
+.vine-leaf-a.is-grown > g,
+.vine-seed.is-grown > g,
+.vine-tail-leaf.is-grown > g,
+.vine-heart-leaf-r.is-grown > g {
+  animation: leaf-breeze 5.8s ease-in-out infinite;
+}
+
+.vine-leaf-b.is-grown > g,
+.vine-countdown-leaf.is-grown > g,
+.vine-heart-leaf-l.is-grown > g {
+  animation: leaf-breeze 6.6s ease-in-out 1.4s infinite;
+}
+
+.vine-heart-glow.is-grown > circle {
+  animation: heart-glow-pulse 3.6s ease-in-out infinite;
+}
+
+@keyframes heart-glow-pulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.vine-twig-leaf.is-grown > g {
+  animation: leaf-breeze 5.2s ease-in-out 0.7s infinite;
+}
+
+@keyframes leaf-breeze {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1) rotate(3.2deg);
+  }
+}
+
+/* Rumdul blossoms halo & pollen sparkle */
+.vine-blossom-halo {
+  transform-origin: 0 0;
+  opacity: 0.78;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.vine-blossom-img {
+  transition: filter 0.35s ease;
+}
+
+.vine-flower-node.is-grown .vine-blossom-img {
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px rgba(246, 214, 128, 0.26));
+}
+
+.vine-pollen-dot {
+  opacity: 0;
+}
+
+.vine-flower-node.is-grown .vine-pollen-dot {
+  animation: pollen-twinkle 3.4s ease-in-out infinite;
+}
+
+.vine-flower-node.is-grown .vine-pollen-dot.delay-1 {
+  animation-delay: 1.5s;
+}
+
+@keyframes pollen-twinkle {
+  0%, 100% {
+    opacity: 0.15;
+    transform: translateY(0) scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(-2.5px) scale(1.25);
+  }
+}
+
+/* Traveling luminous spark at the active growing vine tip */
+.vine-spark {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.vine-spark.is-active {
+  opacity: 1;
+}
+
+/* Ambient floating golden pollen motes */
+.vine-ambient-motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.vine-mote {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff3c4 0%, #e5be6a 55%, transparent 100%);
+  box-shadow: 0 0 10px rgba(240, 204, 118, 0.55);
+  opacity: 0;
+  animation: mote-drift 10s ease-in-out infinite;
+}
+
+@keyframes mote-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.7);
+  }
+  25% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.3;
+    transform: translate3d(10px, -22px, 0) scale(1.1);
+  }
+  75% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-6px, -52px, 0) scale(0.75);
+  }
+}
+
+/* Story Section Layout */
+.memory-story {
+  position: relative;
+  z-index: 2;
+  padding: 56px 0 64px;
+  max-width: 1040px;
+  margin: auto;
+}
+
+.memory-heading {
+  text-align: center;
+  padding: 0 28px 0 46px;
+}
+
+.memory-heading h2 {
+  font-size: clamp(25px, 4vw, 44px);
+  line-height: 1.85;
+  filter: drop-shadow(0 2px 12px rgba(218, 167, 100, 0.16));
+}
+
+.memory-heading .font-script {
+  font-size: clamp(24px, 3vw, 36px);
+}
+
+.memory-heading-ornament,
+.memory-caption-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px auto 10px;
+}
+
+.memory-ornament-line {
+  width: clamp(34px, 8vw, 68px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(218, 182, 108, 0.72), transparent);
+}
+
+.memory-ornament-flower {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px rgba(246, 214, 128, 0.55));
+}
+
+.memory-intro {
+  max-width: 440px;
+  color: #c5c7d0;
+  margin: 14px auto 0;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.memory-list {
+  padding: 44px 0 0;
+  list-style: none;
+  margin: 0;
+}
+
+.memory-row {
+  padding: 56px 18px 18px 56px;
+}
+
+.memory-print {
+  position: relative;
+  cursor: pointer;
+}
+
+/* 3D Golden Brass Ring where the arching vine hooks the frame */
+.memory-eyelet {
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  z-index: 4;
+  margin-left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid #f2d792;
+  background: radial-gradient(circle at 35% 35%, #2b3240, #0c111d 70%);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.65),
+    0 0 10px rgba(240, 206, 124, 0.5),
+    inset 0 1px 2px rgba(255, 244, 204, 0.35);
+}
+
+/* Hanging Pendant with Scroll-Velocity Pendulum Tilt */
+.memory-pendant {
+  transform-origin: 50% 0;
+  rotate: var(--vine-sway, 0deg);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.memory-print:hover .memory-pendant {
+  transform: translateY(-3px) rotate(1.1deg);
+}
+
+.memory-print.is-pulsed .memory-pendant {
+  animation: memory-tap-swing 0.85s ease-out;
+}
+
+.vine-active .memory-print {
+  transition: opacity 0.42s ease-out;
+}
+
+.vine-active .memory-print:not(.is-grown) {
+  opacity: 0;
+}
+
+.vine-active .memory-print.is-grown {
+  opacity: 1;
+}
+
+.vine-active .memory-print.is-grown .memory-pendant {
+  animation: memory-settle 0.95s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes memory-settle {
+  0% {
+    opacity: 0;
+    transform: rotate(-3.2deg) scale(0.96);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(1.4deg) scale(1.01);
+  }
+  75% {
+    transform: rotate(-0.6deg) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes memory-tap-swing {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-2.2deg) scale(1.015);
+  }
+  55% {
+    transform: rotate(1.4deg);
+  }
+  80% {
+    transform: rotate(-0.5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Warm Ivory-Gold Photo Frame matching reference */
+.memory-frame {
+  padding: 4px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #f6e7c4 0%, #dfc07f 48%, #a68242 100%);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.55),
+    0 0 26px rgba(218, 175, 92, 0.14);
+  transition: box-shadow 0.35s ease;
+}
+
+.memory-print:hover .memory-frame,
+.memory-print.is-pulsed .memory-frame {
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.62),
+    0 0 34px rgba(242, 206, 124, 0.28);
+}
+
+.memory-photo {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #131926 center / 52px auto no-repeat;
+}
+
+.memory-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.memory-print:hover .memory-photo img {
+  transform: scale(1.04);
+}
+
+/* Editorial Centered Caption directly beneath the suspended frame */
+.memory-caption {
+  text-align: center;
+  padding: 16px clamp(6px, 2vw, 14px) 10px;
+}
+
+.memory-year {
+  font: 600 24px / 1.15 Georgia, serif;
+  letter-spacing: 0.06em;
+  color: #f2d595;
+  text-shadow: 0 2px 10px rgba(218, 167, 100, 0.25);
+}
+
+.memory-caption h3 {
+  margin: 6px 0 2px;
+  font-size: clamp(16px, 2vw, 21px);
+  line-height: 1.85;
+  color: #f6e5bf;
+}
+
+.memory-title-en {
+  font: italic 16px / 1.5 Georgia, serif;
+  color: #ead7b5;
+}
+
+.memory-caption-ornament {
+  margin: 10px auto 10px;
+}
+
+.memory-full-date {
+  font-size: 11.5px;
+  color: #bfa97b;
+  letter-spacing: 0.03em;
+}
+
+.memory-description {
+  margin-top: 8px;
+  color: #d6d5d9;
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+
+.memory-description-en {
+  margin-top: 6px;
+  color: #aeb5c4;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  .memory-heading {
+    padding: 0 32px;
+  }
+  .memory-row {
+    display: flex;
+    padding: 52px 28px 0;
+  }
+  .memory-row:nth-child(even) {
+    justify-content: flex-end;
+  }
+  .memory-print {
+    width: 42%;
+    max-width: 395px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .memory-print,
+  .vine-growth {
+    opacity: 1 !important;
+  }
+  .memory-pendant,
+  .vine-growth,
+  .vine-growth > g,
+  .vine-growth > circle,
+  .vine-mote,
+  .vine-pollen-dot {
+    animation: none !important;
+    transition: none !important;
+    rotate: 0deg !important;
+  }
+  .vine-growth > g,
+  .vine-growth > circle {
+    transform: scale(1) rotate(0deg) !important;
+  }
+  .vine-spark,
+  .vine-ambient-motes {
+    display: none !important;
+  }
+  .memory-vine path[pathLength] {
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* A clear gutter keeps the continuous stem beside the Khmer heading and event times. */
+.program-section {
+  position: relative;
+  z-index: 2;
+}
+
+.program-list {
+  padding-left: 44px;
+}
+
+.program-joint {
+  position: absolute;
+  left: -28px;
+  top: 28px;
+  width: 2px;
+  height: 2px;
+}
+
+.program-eyelet {
+  position: absolute;
+  left: -6px;
+  top: 22px;
+  z-index: 4;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid #f2d792;
+  background: radial-gradient(circle at 35% 35%, #2b3240, #0c111d 70%);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.65),
+    0 0 8px rgba(240, 206, 124, 0.38),
+    inset 0 1px 2px rgba(255, 244, 204, 0.35);
+  transition: box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.program-event:hover .program-eyelet {
+  transform: scale(1.12);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.7),
+    0 0 14px rgba(246, 214, 128, 0.72),
+    inset 0 1px 2px rgba(255, 244, 204, 0.55);
+}
+
+.program-card {
+  transform-origin: 0 28px;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.program-event:hover .program-card {
+  transform: translateX(3px);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.58),
+    0 0 26px rgba(218, 175, 92, 0.16);
+}
+
+.program-heading {
+  padding-inline: 24px;
+}
+
+@media (min-width: 768px) {
+  .program-list {
+    padding-left: 64px;
+  }
+  .program-joint {
+    left: -40px;
+    top: 34px;
+  }
+  .program-eyelet {
+    top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vine-active .program-event {
+    transition: opacity 0.45s ease-out, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .vine-active .program-event:not(.is-grown) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .vine-active .program-event.is-grown {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Connected Page 2 Sections below Timeline (Location, Gallery, RSVP, Gifts, Guestbook, Footer) */
+.vine-connected-section {
+  position: relative;
+  z-index: 2;
+  padding-left: 34px;
+}
+
+.vine-connected-footer {
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 768px) {
+  .vine-connected-section {
+    padding-left: 54px;
+  }
+}
+
+@media (min-width: 1180px) {
+  .vine-connected-section {
+    padding-left: 0;
+  }
+}
+
+.vine-section-eyelet {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  z-index: 4;
+  margin-left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid #f2d792;
+  background: radial-gradient(circle at 35% 35%, #2b3240, #0c111d 70%);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.65),
+    0 0 8px rgba(240, 206, 124, 0.35),
+    inset 0 1px 2px rgba(255, 244, 204, 0.35);
+  transition: box-shadow 0.45s ease, transform 0.45s ease;
+}
+
+.vine-section-eyelet-rail {
+  top: -4px;
+}
+
+.vine-section-eyelet-rail::before,
+.vine-section-eyelet-rail::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: clamp(56px, 14vw, 150px);
+  height: 1px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.vine-section-eyelet-rail::before {
+  right: calc(100% + 4px);
+  background: linear-gradient(90deg, transparent, rgba(235, 204, 128, 0.58));
+}
+
+.vine-section-eyelet-rail::after {
+  left: calc(100% + 4px);
+  background: linear-gradient(270deg, transparent, rgba(235, 204, 128, 0.58));
+}
+
+[data-vine-anchor].is-grown > .vine-section-eyelet {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.65),
+    0 0 14px rgba(246, 214, 128, 0.65),
+    inset 0 1px 2px rgba(255, 244, 204, 0.5);
+}
+
+[data-vine-anchor] {
+  transform-origin: 50% 0;
+  rotate: calc(var(--vine-sway, 0deg) * 0.45);
+}
+
