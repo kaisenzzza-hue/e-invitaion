@@ -49,7 +49,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) =>
       <p className="text-xs tracking-[0.25em] uppercase text-gold-400/80 font-sans mb-2">
         Counting Down To The Big Day
       </p>
-      <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-gold-gradient mb-8">
+      <h2 className="text-3xl sm:text-4xl font-script text-gold-gradient mb-8 font-normal">
         Until We Say "I Do"
       </h2>
 

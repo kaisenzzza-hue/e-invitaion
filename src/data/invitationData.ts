@@ -22,8 +22,8 @@ export const invitationData: InvitationConfig = {
     subtitle: "Together with their families, cordially invite you to celebrate their wedding",
     khmerSubtitle: "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស",
     date: "Saturday, May 15, 2027",
-    khmerDate: "ថ្ងៃសៅរ៍ ទី១៥ ខែឧសភា ឆ្នាំ២០២៧",
-    lunarDate: "ថ្ងៃសៅរ៍ ១០កើត ខែពិសាខ ឆ្នាំមមែ នព្វស័ក ព.ស. ២៥៧១",
+    khmerDate: "ថ្ងៃសៅរ៍ ១៥ ខែឧសភា ឆ្នាំ២០២៧",
+    lunarDate: "ថ្ងៃសៅរ៍ ១០កើត ខែពិសាខ ឆ្នាំថោះ បញ្ចស័ក ព.ស. ២៥៧១",
     targetDate: new Date("2027-05-15T17:00:00+07:00"),
     coverImage: `${import.meta.env.BASE_URL}images/hero-cover.jpg`,
     venue: {

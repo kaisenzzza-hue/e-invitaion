@@ -1,6 +1,7 @@
 import React from 'react';
 import { Calendar, ChevronUp, Heart } from 'lucide-react';
 import { InvitationConfig } from '../types';
+import { scrollTo } from '../lib/smoothScroll';
 
 interface FooterProps {
   config: InvitationConfig;
@@ -22,7 +23,7 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollTo(0);
   };
 
   return (
@@ -40,7 +41,10 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
           <h3 className="text-2xl sm:text-3xl font-serif font-bold text-gold-gradient">
             {couple.groom.name} &amp; {couple.bride.name}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-400 font-sans">
+          <p className="font-script text-xl sm:text-2xl text-gold-300 font-normal">
+            Forever &amp; Always
+          </p>
+          <p className="text-xs sm:text-sm text-slate-400 font-khmer">
             We cannot wait to celebrate this special day with you!
           </p>
         </div>

@@ -11,16 +11,23 @@ import { GiftRegistryModal } from './components/GiftRegistryModal';
 import { GuestbookWall } from './components/GuestbookWall';
 import { Footer } from './components/Footer';
 import { AudioPlayer } from './components/AudioPlayer';
+import { RumdulRain } from './components/RumdulRain';
 import { rsvpService } from './services/rsvpService';
 import { RSVPSubmission } from './types';
+import { initSmoothScroll, destroySmoothScroll, stopLenis, scrollTo } from './lib/smoothScroll';
 
 export function App() {
   const [isPlayingMusic, setIsPlayingMusic] = useState<boolean>(false);
+  const [isFlowerRainActive, setIsFlowerRainActive] = useState<boolean>(true);
   const [guestName, setGuestName] = useState<string>('');
   const [wishesList, setWishesList] = useState<RSVPSubmission[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
+    // 0. Initialize Lenis Smooth Scrolling & GSAP Ticker
+    initSmoothScroll();
+    stopLenis(); // Remain stopped while on Page 1
+
     // 1. Parse guest name from URL (?to=Name)
     const params = new URLSearchParams(window.location.search);
     const toParam = params.get('to');
@@ -54,6 +61,7 @@ export function App() {
       audio.pause();
       audioRef.current = null;
       window.removeEventListener('click', enableAudioOnInteraction);
+      destroySmoothScroll();
     };
   }, []);
 
@@ -72,11 +80,12 @@ export function App() {
     }
   };
 
+  const handleToggleFlowerRain = () => {
+    setIsFlowerRainActive((prev) => !prev);
+  };
+
   const handleScrollDown = () => {
-    const el = document.getElementById('countdown');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    scrollTo('#countdown', { offset: -20 });
   };
 
   const handleRSVPSubmitted = (newSubmission: RSVPSubmission) => {
@@ -85,6 +94,18 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#070b14] text-slate-100 font-sans selection:bg-gold-500/25 selection:text-gold-200">
+      {/* GLOBAL PERSISTENT RUMDUL RAIN LAYER:
+          Falls continuously across the entire viewport (Page 2, Countdown, Our Story,
+          Timeline, Location, Photo Gallery, RSVP, Gift Registry, Guestbook, Footer).
+      */}
+      {isFlowerRainActive && (
+        <RumdulRain
+          isFixed
+          distribution="even"
+          className="z-20 opacity-80"
+        />
+      )}
+
       {/* 1. CINEMATIC PARALLAX SHOWCASE:
           - Screen 1 (Moul Pali Scroll unrolls as you scroll or tap)
           - Parallax Transition (Scroll recedes with depth while Screen 2 glides up)
@@ -96,6 +117,8 @@ export function App() {
         onToggleMusic={handleToggleMusic}
         onScrollDown={handleScrollDown}
         guestName={guestName}
+        isFlowerRainActive={isFlowerRainActive}
+        onToggleFlowerRain={handleToggleFlowerRain}
       />
 
       {/* 2. EVENT DETAILS & CELEBRATION PROGRAM */}
@@ -141,10 +164,12 @@ export function App() {
         <Footer config={invitationData} />
       </main>
 
-      {/* Floating Bottom-Right Music Button */}
+      {/* Floating Bottom-Right Controls (Music & Flower Rain) */}
       <AudioPlayer
         isPlaying={isPlayingMusic}
         onToggle={handleToggleMusic}
+        isFlowerRainActive={isFlowerRainActive}
+        onToggleFlowerRain={handleToggleFlowerRain}
       />
     </div>
   );

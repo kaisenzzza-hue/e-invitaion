@@ -1,15 +1,42 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles, Calendar, BookOpen } from 'lucide-react';
 import { StoryMilestone } from '../types';
+import { gsap } from '../lib/smoothScroll';
 
 interface OurStorySectionProps {
   story: StoryMilestone[];
 }
 
 export const OurStorySection: React.FC<OurStorySectionProps> = ({ story }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (lineRef.current && sectionRef.current) {
+        gsap.fromTo(
+          lineRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 70%',
+              end: 'bottom 85%',
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="story" className="py-20 px-4 max-w-5xl mx-auto relative select-none">
+    <section ref={sectionRef} id="story" className="py-20 px-4 max-w-5xl mx-auto relative select-none">
       {/* Background Ambient Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
 
@@ -24,7 +51,7 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ story }) => {
         <h2 className="font-moul text-3xl sm:text-4xl text-gold-gradient tracking-wide mb-2 drop-shadow">
           ដំណើររឿងស្នេហា
         </h2>
-        <p className="font-serif italic text-sm sm:text-base text-gold-300/80">
+        <p className="font-script text-2xl sm:text-3xl text-gold-300 font-normal tracking-wide">
           How Our Forever Began
         </p>
 
@@ -34,15 +61,19 @@ export const OurStorySection: React.FC<OurStorySectionProps> = ({ story }) => {
           <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
         </div>
 
-        <p className="font-khmer text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+        <p className="font-khmer-serif italic text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
           គ្រប់ពេលវេលាដែលយើងបានឆ្លងកាត់ជាមួយគ្នា គឺជាចំណងនិស្ស័យដែលមិនអាចកាត់ថ្លៃបាន
         </p>
       </div>
 
       {/* Story Timeline Container */}
       <div className="relative z-10">
-        {/* Central Vertical Timeline Line (Desktop centered, Mobile left) */}
-        <div className="absolute left-4 md:left-1/2 top-4 bottom-4 w-0.5 bg-gradient-to-b from-gold-500/40 via-gold-400/25 to-gold-500/10 -translate-x-1/2 pointer-events-none" />
+        {/* Central Vertical Timeline Line (Desktop centered, Mobile left) with GSAP scrub */}
+        <div
+          ref={lineRef}
+          style={{ transformOrigin: 'top center' }}
+          className="absolute left-4 md:left-1/2 top-4 bottom-4 w-0.5 bg-gradient-to-b from-gold-400 via-gold-300 to-gold-500 -translate-x-1/2 pointer-events-none shadow-[0_0_12px_rgba(218,167,100,0.6)]"
+        />
 
         <div className="space-y-12 sm:space-y-16">
           {story.map((item, index) => {

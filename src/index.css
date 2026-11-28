@@ -1,10 +1,11 @@
+@import 'lenis/dist/lenis.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
   
@@ -70,4 +71,31 @@
   background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0) 100%);
   background-size: 200% 100%;
   animation: shimmer 2.5s infinite;
+}
+
+/* 6 Royal Wedding Typography System */
+.font-moul {
+  font-family: 'Moul', serif;
+}
+
+.font-moulpali {
+  font-family: 'Moulpali', 'Moul', serif;
+}
+
+.font-khmer {
+  font-family: 'Kantumruy Pro', sans-serif;
+}
+
+.font-khmer-serif {
+  font-family: 'Noto Serif Khmer', serif;
+}
+
+.font-serif,
+.font-garamond {
+  font-family: 'Cormorant Garamond', 'Cinzel', 'Georgia', serif;
+}
+
+.font-script,
+.font-pinyon {
+  font-family: 'Pinyon Script', cursive;
 }

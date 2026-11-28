@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, X, ChevronLeft, ChevronRight, Maximize2, Sparkles, Heart } from 'lucide-react';
 import { GalleryItem } from '../types';
+import { gsap } from '../lib/smoothScroll';
 
 interface PhotoGallerySectionProps {
   gallery: GalleryItem[];
@@ -9,6 +10,26 @@ interface PhotoGallerySectionProps {
 
 export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ gallery }) => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.gallery-card', {
+        y: 35,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 70%',
+          toggleActions: 'play none none none',
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const openLightbox = (index: number) => {
     setSelectedIndex(index);
@@ -43,7 +64,7 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
   }, [selectedIndex, handlePrev, handleNext]);
 
   return (
-    <section id="gallery" className="py-20 px-4 max-w-6xl mx-auto relative select-none">
+    <section ref={sectionRef} id="gallery" className="py-20 px-4 max-w-6xl mx-auto relative select-none">
       {/* Ambient Lighting */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
 
@@ -58,7 +79,7 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
         <h2 className="font-moul text-3xl sm:text-4xl text-gold-gradient tracking-wide mb-2 drop-shadow">
           រូបថតអនុស្សាវរីយ៍
         </h2>
-        <p className="font-serif italic text-sm sm:text-base text-gold-300/80">
+        <p className="font-script text-2xl sm:text-3xl text-gold-300 font-normal tracking-wide">
           Sweet Pre-Wedding Moments
         </p>
 
@@ -68,7 +89,7 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
           <span className="w-12 sm:w-20 h-[1px] bg-gradient-to-l from-transparent to-gold-400/50" />
         </div>
 
-        <p className="font-khmer text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+        <p className="font-khmer-serif italic text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
           អនុស្សាវរីយ៍ផ្អែមល្ហែម នៃដំណើរស្នេហាឆ្ពោះទៅកាន់ថ្ងៃពិសេសនៃជីវិត
         </p>
       </div>
@@ -76,14 +97,10 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
       {/* Responsive Photo Grid (Masonry / Mosaic Look) */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6 relative z-10">
         {gallery.map((item, index) => (
-          <motion.div
+          <div
             key={item.id}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: index * 0.08, duration: 0.5 }}
             onClick={() => openLightbox(index)}
-            className="group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-gold-500/25 bg-slate-900 shadow-xl cursor-pointer aspect-[3/4] sm:aspect-[4/5] transform transition-all duration-300 hover:-translate-y-1 hover:border-gold-400/60 hover:shadow-gold-500/20"
+            className="gallery-card group relative rounded-2xl sm:rounded-3xl overflow-hidden border border-gold-500/25 bg-slate-900 shadow-xl cursor-pointer aspect-[3/4] sm:aspect-[4/5] transform transition-all duration-300 hover:-translate-y-1 hover:border-gold-400/60 hover:shadow-gold-500/20"
           >
             {/* Image */}
             <img
@@ -114,7 +131,7 @@ export const PhotoGallerySection: React.FC<PhotoGallerySectionProps> = ({ galler
                 )}
               </div>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
 

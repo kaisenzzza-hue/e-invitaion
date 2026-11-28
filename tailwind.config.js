@@ -25,10 +25,16 @@ export default {
         }
       },
       fontFamily: {
-        serif: ['Playfair Display', 'Cinzel', 'Georgia', 'serif'],
-        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
         moul: ['Moul', 'serif'],
-        khmer: ['Kantumruy Pro', 'Battambang', 'sans-serif'],
+        moulpali: ['Moulpali', 'Moul', 'serif'],
+        khmer: ['Kantumruy Pro', 'sans-serif'],
+        'khmer-serif': ['Noto Serif Khmer', 'serif'],
+        serif: ['Cormorant Garamond', 'Cinzel', 'Georgia', 'serif'],
+        script: ['Pinyon Script', 'cursive'],
+        sans: ['Kantumruy Pro', 'system-ui', 'sans-serif'],
+      },
+      animation: {
+        'spin-slow': 'spin 12s linear infinite',
       }
     },
   },
