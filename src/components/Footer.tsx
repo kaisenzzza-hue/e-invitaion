@@ -3,6 +3,8 @@ import { Calendar, ChevronUp, Heart } from 'lucide-react';
 import { InvitationConfig } from '../types';
 import { scrollTo } from '../lib/smoothScroll';
 
+const diamondDividerUrl = import.meta.env.BASE_URL + 'elements/gold-diamond-divider-line.webp';
+
 interface FooterProps {
   config: InvitationConfig;
 }
@@ -27,20 +29,34 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
   };
 
   return (
-    <footer className="pt-14 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 text-center border-t border-gold-500/20 bg-royal-950/70 md:bg-royal-950/45 md:backdrop-blur-[2px] relative select-none overflow-hidden">
+    <footer className="khmer-footer pt-10 sm:pt-14 pb-20 sm:pb-24 px-4 sm:px-6 text-center relative select-none overflow-hidden">
       <div className="max-w-2xl mx-auto space-y-5 sm:space-y-6">
-        <button
-          onClick={handleAddToCalendar}
-          className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-slate-900 border border-gold-400/40 text-gold-200 text-xs sm:text-sm font-serif hover:bg-gold-500/10 transition-all shadow-lg hover:border-gold-300 cursor-pointer"
-        >
-          <Calendar className="w-4 h-4 text-gold-400" />
-          <span>បន្ថែមទៅប្រតិទិន • Add to Google Calendar</span>
-        </button>
+        <img
+          src={diamondDividerUrl}
+          alt=""
+          width={1653}
+          height={103}
+          decoding="async"
+          aria-hidden="true"
+          className="w-60 sm:w-80 max-w-[82vw] h-auto mx-auto opacity-80 pointer-events-none"
+        />
+
+        <div>
+          <button
+            onClick={handleAddToCalendar}
+            className="khmer-calendar-btn inline-flex items-center gap-2.5 px-6 py-3 sm:px-7 sm:py-3.5 rounded-full text-gold-100 text-xs sm:text-sm font-serif cursor-pointer"
+          >
+            <span className="text-[9px] leading-none text-[#e7bd74]/85" aria-hidden="true">◆</span>
+            <Calendar className="w-4 h-4 text-[#e7bd74]" />
+            <span>បន្ថែមទៅប្រតិទិន • Add to Google Calendar</span>
+            <span className="text-[9px] leading-none text-[#e7bd74]/85" aria-hidden="true">◆</span>
+          </button>
+        </div>
 
         {/* Couple & Blessing block framed inside the closing botanical vine heart */}
         <div
           data-vine-heart-anchor
-          className="relative mx-auto w-full max-w-[340px] sm:max-w-[540px] pt-24 pb-16 px-8 sm:pt-28 sm:pb-20 sm:px-20"
+          className="relative mx-auto w-full max-w-[340px] sm:max-w-[540px] pt-24 pb-16 px-8 sm:pt-28 sm:pb-20 sm:px-20 bg-[radial-gradient(ellipse_at_center,rgba(231,189,116,0.09)_0%,transparent_66%)]"
         >
           <div className="space-y-2 sm:space-y-2.5">
             {/* Khmer Couple Names (extra line-height & padding preserves Moulpali top vowel marks) */}
@@ -74,10 +90,10 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
 
         <button
           onClick={scrollToTop}
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-gold-300 transition-colors pt-2 cursor-pointer font-serif"
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#e7bd74]/30 bg-royal-950/60 text-xs text-gold-200/80 hover:text-gold-100 hover:border-[#f4d58d]/70 hover:bg-royal-900/70 transition-all cursor-pointer font-serif"
         >
           <span>Back to Top / ឡើងទៅលើវិញ</span>
-          <ChevronUp className="w-4 h-4" />
+          <ChevronUp className="w-4 h-4 text-[#e7bd74]" />
         </button>
       </div>
     </footer>

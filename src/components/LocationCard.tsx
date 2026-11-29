@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Navigation, Copy, Check, ExternalLink, Sparkles, Heart } from 'lucide-react';
 import { InvitationConfig } from '../types';
+import { KhmerCardOrnaments } from './KhmerCardOrnaments';
 
 interface LocationCardProps {
   venue: InvitationConfig['event']['venue'];
@@ -18,9 +19,11 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
   };
 
   return (
-    <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-4xl mx-auto relative select-none overflow-hidden">
+    <section className="py-12 sm:py-16 md:py-20 pl-4 pr-7 sm:px-8 max-w-4xl mx-auto relative select-none">
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full" />
+      </div>
 
       {/* Section Header */}
       <div className="text-center mb-10 sm:mb-16 relative z-10">
@@ -53,9 +56,10 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.1 }}
         data-vine-anchor
-        className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/90 md:bg-royal-950/80 gold-border-glow shadow-2xl md:backdrop-blur-md relative z-10"
+        className="khmer-ornate-card p-5 sm:p-7 md:p-8 md:backdrop-blur-md relative z-10"
       >
         <span className="vine-section-eyelet" aria-hidden="true" />
+        <KhmerCardOrnaments />
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-gold-500/20">
           <div>
             <div className="flex items-center gap-2 text-gold-400 text-xs font-semibold uppercase tracking-wider mb-2">
@@ -115,7 +119,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
 
         {/* Embedded Map Visual / Placeholder Card */}
         <div
-          className="mt-6 relative h-56 sm:h-72 rounded-2xl overflow-hidden border border-gold-500/20 bg-slate-900 flex items-center justify-center group shadow-inner"
+          className="mt-6 relative z-[1] h-56 sm:h-72 rounded-t-2xl rounded-b-md overflow-hidden border border-[#e7bd74]/40 bg-slate-900 flex items-center justify-center group shadow-inner"
           onMouseLeave={() => setMapInteractive(false)}
         >
           <iframe

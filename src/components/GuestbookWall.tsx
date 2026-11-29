@@ -51,28 +51,35 @@ export const GuestbookWall: React.FC<GuestbookWallProps> = ({ wishes }) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ delay: (idx % 6) * 0.08 }}
-            className="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/90 md:bg-royal-950/80 border border-gold-500/25 shadow-xl md:backdrop-blur-md flex flex-col justify-between group hover:border-gold-400/50 transition-all duration-300"
+            className="khmer-wish-card relative p-6 sm:p-7 md:backdrop-blur-md flex flex-col justify-between group"
           >
-            <div>
+            <div className="relative z-[1]">
               <div className="flex items-center justify-between mb-3 text-gold-400/60">
-                <MessageSquare className="w-4 h-4 text-gold-400" />
-                <Heart className="w-3.5 h-3.5 text-gold-500 fill-gold-500/30" />
+                <MessageSquare className="w-4 h-4 text-[#e7bd74]" />
+                <Heart className="w-3.5 h-3.5 text-[#e7bd74] fill-[#e7bd74]/25" />
               </div>
               <p className="text-xs sm:text-sm text-slate-200 font-khmer italic leading-relaxed">
                 "{item.wishes}"
               </p>
             </div>
 
-            <div className="mt-5 pt-3.5 border-t border-gold-500/20 flex items-center justify-between">
-              <span className="text-xs font-serif font-bold text-gold-300">
-                {item.guestName}
-              </span>
-              <span className="text-[10px] text-slate-400">
-                {new Date(item.submittedAt).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric'
-                })}
-              </span>
+            <div className="relative z-[1] mt-5">
+              <div className="flex items-center gap-2 mb-3" aria-hidden="true">
+                <span className="flex-1 h-[1px] bg-gradient-to-r from-transparent to-[#e7bd74]/45" />
+                <span className="text-[9px] leading-none text-[#e7bd74]/85">◆</span>
+                <span className="flex-1 h-[1px] bg-gradient-to-l from-transparent to-[#e7bd74]/45" />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-serif font-bold text-gold-300">
+                  {item.guestName}
+                </span>
+                <span className="text-[10px] text-slate-400">
+                  {new Date(item.submittedAt).toLocaleDateString(undefined, {
+                    month: 'short',
+                    day: 'numeric'
+                  })}
+                </span>
+              </div>
             </div>
           </motion.div>
         ))}

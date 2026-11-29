@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Volume2, VolumeX, Menu, Globe, ChevronDown, X, Sparkles, MapPin, ArrowRight, UserCheck, Flower2 } from 'lucide-react';
+import { Volume2, VolumeX, Menu, Globe, ChevronDown, X, Sparkles, MapPin, Map as MapIcon, ArrowRight, UserCheck, Flower2 } from 'lucide-react';
 import { InvitationConfig } from '../types';
 import { RumdulRain } from './RumdulRain';
 import { stopLenis, startLenis, scrollTo } from '../lib/smoothScroll';
@@ -667,59 +667,30 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
         {/* Ambient Center Glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[900px] h-[520px] sm:h-[900px] bg-[radial-gradient(circle,rgba(218,167,100,0.18)_0%,rgba(218,167,100,0.06)_42%,transparent_70%)] rounded-full pointer-events-none z-0" />
 
-        {/* Full-Screen Luxury Rumdul Golden Arch & Flower Frame (Desktop / Tablet: page2.webp) */}
+        {/* Full-Screen Luxury Rumdul Golden Arch & Flower Frame (Desktop / Landscape: page2.webp) */}
         <div
-          className="hidden sm:block absolute inset-0 bg-contain bg-center bg-no-repeat pointer-events-none z-0 filter drop-shadow-[0_4px_30px_rgba(212,175,55,0.25)]"
+          className="page2-frame-desktop absolute inset-0 bg-contain bg-center bg-no-repeat pointer-events-none z-0 filter drop-shadow-[0_4px_30px_rgba(212,175,55,0.25)]"
           style={{ backgroundImage: `url('${import.meta.env.BASE_URL}elements/page2.webp')` }}
         />
 
-        {/* Mobile Royal Golden Arch & 4-Corner Rumdul Floral Frame (Matches Desktop Aesthetic Without Text Overlap) */}
-        <div className="sm:hidden absolute inset-x-3 top-14 bottom-12 pointer-events-none z-10">
-          {/* Outer architectural gold border & subtle inner hairline */}
-          <div className="absolute inset-0 rounded-2xl border border-gold-400/35 shadow-[inset_0_0_30px_rgba(212,175,55,0.06)]" />
-          <div className="absolute inset-1.5 rounded-xl border border-gold-400/15" />
-
-          {/* Side golden pillar accents */}
-          <div className="absolute left-2.5 top-20 bottom-20 w-[1.5px] bg-gradient-to-b from-transparent via-gold-400/40 to-transparent" />
-          <div className="absolute right-2.5 top-20 bottom-20 w-[1.5px] bg-gradient-to-b from-transparent via-gold-400/40 to-transparent" />
-
-          {/* Top-Left & Top-Right Rumdul Corner Vines */}
+        {/* iPad / Tablet Portrait Golden Double Arch & Rumdul Blossoms Overlay */}
+        <div className="page2-frame-ipad absolute inset-x-4 md:inset-x-8 top-14 bottom-10 pointer-events-none z-10">
           <img
-            src={`${import.meta.env.BASE_URL}elements/gold-corner-tl.webp`}
+            src={`${import.meta.env.BASE_URL}elements/Golden%20double%20arch%20with%20rumdul%20blossoms-1.png`}
             alt=""
             decoding="async"
-            className="absolute -top-1 -left-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95"
+            className="w-full h-full object-contain"
           />
-          <img
-            src={`${import.meta.env.BASE_URL}elements/gold-corner-tr.webp`}
-            alt=""
-            decoding="async"
-            className="absolute -top-1 -right-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95"
-          />
+        </div>
 
-          {/* Bottom-Left & Bottom-Right Rumdul Corner Vines (Mirrored) */}
+        {/* Mobile Ivory-Gold Rumdul Ornament Overlay */}
+        <div className="page2-frame-mobile absolute inset-x-1.5 top-12 bottom-9 pointer-events-none z-10">
           <img
-            src={`${import.meta.env.BASE_URL}elements/gold-corner-tl.webp`}
+            src={`${import.meta.env.BASE_URL}elements/Ivory-gold%20rumdul%20ornament%20overlay-2.png`}
             alt=""
             decoding="async"
-            className="absolute -bottom-1 -left-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 scale-y-[-1]"
+            className="w-full h-full object-contain"
           />
-          <img
-            src={`${import.meta.env.BASE_URL}elements/gold-corner-tr.webp`}
-            alt=""
-            decoding="async"
-            className="absolute -bottom-1 -right-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 scale-y-[-1]"
-          />
-
-          {/* Top-Center Crown Rumdul Blossom */}
-          <div className="absolute -top-4 left-1/2 -translate-x-1/2 flex items-center justify-center">
-            <img
-              src={`${import.meta.env.BASE_URL}elements/rumdul-crown-flower.webp`}
-              alt="Rumdul Blossom"
-              decoding="async"
-              className="w-20 min-[380px]:w-24 h-auto object-contain"
-            />
-          </div>
         </div>
 
         {/* Top Header Navigation (Consistent with Page 1: Audio & Flower Rain on Left, Language & Menu on Right) */}
@@ -778,28 +749,58 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
           </div>
         </header>
 
-        {/* Center Invitation Content Body (Fits cleanly inside the royal gold frame on both mobile and desktop) */}
-        <div className="relative z-20 flex-1 min-h-0 flex flex-col items-center justify-center text-center px-7 min-[380px]:px-8 sm:px-16 md:px-20 lg:px-24 max-w-4xl lg:max-w-5xl mx-auto my-auto w-full space-y-2 sm:space-y-2 pt-8 pb-6 sm:py-0">
+        {/* Center Invitation Content Body (Matches Desktop, iPad Portrait Arch, and Mobile Vertical Overlay) */}
+        <div className="relative z-20 flex-1 min-h-0 flex flex-col items-center justify-center text-center px-10 min-[380px]:px-12 sm:px-20 md:px-24 lg:px-28 max-w-4xl lg:max-w-5xl mx-auto my-auto w-full space-y-2 sm:space-y-3 lg:space-y-2.5 pt-14 pb-9 sm:pt-20 md:pt-24 lg:pt-8 sm:pb-10 lg:pb-4">
 
-          {/* Top Diamond Cluster Ornament */}
-          <div className="flex items-center justify-center my-0.5 sm:my-1">
-            <img
-              src={`${import.meta.env.BASE_URL}elements/gold-diamond-cluster.png`}
-              alt=""
-              className="w-7 min-[380px]:w-8 sm:w-10 md:w-12 h-auto opacity-95 mx-auto filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
-            />
+          {/* Mobile Stacked Couple Names & Rings (Cleanly framed between side garlands) */}
+          <div className="flex sm:hidden flex-col items-center justify-center gap-1.5 my-0.5">
+            <div className="flex flex-col items-center">
+              <span className="font-moulpali text-[30px] min-[380px]:text-[34px] text-white drop-shadow-[0_2px_20px_rgba(255,255,255,0.4)] tracking-normal leading-snug whitespace-nowrap">
+                {lang === 'kh' ? 'សុវណ្ណរ៉ា' : couple.groom.name.split(' ')[1] || couple.groom.name}
+              </span>
+              <span className="font-serif font-bold tracking-[0.22em] text-[10px] min-[380px]:text-[11px] text-gold-300 uppercase mt-0.5">
+                {couple.groom.name}
+              </span>
+            </div>
+
+            <motion.div
+              animate={{ rotate: [-2, 2, -2], y: [0, -2, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              className="w-8 min-[380px]:w-9 flex items-center justify-center my-0.5"
+            >
+              <img
+                src={`${import.meta.env.BASE_URL}elements/wedding-rings.png`}
+                alt="Wedding Rings"
+                decoding="async"
+                className="w-full h-auto object-contain"
+              />
+            </motion.div>
+
+            <div className="flex flex-col items-center">
+              <span className="font-moulpali text-[30px] min-[380px]:text-[34px] text-white drop-shadow-[0_2px_20px_rgba(255,255,255,0.4)] tracking-normal leading-snug whitespace-nowrap">
+                {lang === 'kh' ? 'នីសា' : couple.bride.name.split(' ')[1] || couple.bride.name}
+              </span>
+              <span className="font-serif font-bold tracking-[0.22em] text-[10px] min-[380px]:text-[11px] text-gold-300 uppercase mt-0.5">
+                {couple.bride.name}
+              </span>
+            </div>
           </div>
 
-          {/* Grand Couple Names & 3D Interlocking Rings */}
-          <div className="flex items-center justify-center gap-2.5 min-[380px]:gap-3.5 sm:gap-4 md:gap-6 my-0.5 sm:my-1">
-            <span className="font-moulpali text-[26px] min-[380px]:text-3xl min-[420px]:text-[34px] sm:text-5xl md:text-6xl lg:text-[66px] text-white drop-shadow-[0_2px_22px_rgba(255,255,255,0.45)] tracking-normal whitespace-nowrap">
-              {lang === 'kh' ? 'សុវណ្ណរ៉ា' : couple.groom.name.split(' ')[1] || couple.groom.name}
-            </span>
+          {/* iPad & Desktop Side-by-Side Couple Names & Rings */}
+          <div className="hidden sm:flex items-center justify-center gap-4 md:gap-7 lg:gap-9 my-1">
+            <div className="flex flex-col items-center">
+              <span className="font-moulpali text-4xl md:text-5xl lg:text-[64px] text-white drop-shadow-[0_2px_22px_rgba(255,255,255,0.45)] tracking-normal leading-snug whitespace-nowrap">
+                {lang === 'kh' ? 'សុវណ្ណរ៉ា' : couple.groom.name.split(' ')[1] || couple.groom.name}
+              </span>
+              <span className="font-serif font-bold tracking-[0.22em] md:tracking-[0.28em] text-xs md:text-sm lg:text-base text-gold-300 uppercase drop-shadow mt-1 whitespace-nowrap">
+                {couple.groom.name}
+              </span>
+            </div>
 
             <motion.div
               animate={{ rotate: [-2, 2, -2], y: [0, -3, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative w-8 min-[380px]:w-9 sm:w-12 md:w-16 lg:w-20 flex-shrink-0 flex items-center justify-center"
+              className="relative w-12 md:w-16 lg:w-20 flex-shrink-0 flex items-center justify-center -mt-3"
             >
               <img
                 src={`${import.meta.env.BASE_URL}elements/wedding-rings.png`}
@@ -808,20 +809,18 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
               />
             </motion.div>
 
-            <span className="font-moulpali text-[26px] min-[380px]:text-3xl min-[420px]:text-[34px] sm:text-5xl md:text-6xl lg:text-[66px] text-white drop-shadow-[0_2px_22px_rgba(255,255,255,0.45)] tracking-normal whitespace-nowrap">
-              {lang === 'kh' ? 'នីសា' : couple.bride.name.split(' ')[1] || couple.bride.name}
-            </span>
-          </div>
-
-          {/* English Names Banner */}
-          <div className="flex items-center justify-center gap-2 sm:gap-3.5 font-serif font-bold tracking-[0.14em] min-[380px]:tracking-[0.18em] sm:tracking-[0.3em] md:tracking-[0.38em] text-[10px] min-[380px]:text-[11px] sm:text-sm md:text-base lg:text-lg text-gold-300 uppercase drop-shadow whitespace-nowrap">
-            <span>{couple.groom.name}</span>
-            <span className="text-gold-400 text-[10px] sm:text-sm md:text-base">💍</span>
-            <span>{couple.bride.name}</span>
+            <div className="flex flex-col items-center">
+              <span className="font-moulpali text-4xl md:text-5xl lg:text-[64px] text-white drop-shadow-[0_2px_22px_rgba(255,255,255,0.45)] tracking-normal leading-snug whitespace-nowrap">
+                {lang === 'kh' ? 'នីសា' : couple.bride.name.split(' ')[1] || couple.bride.name}
+              </span>
+              <span className="font-serif font-bold tracking-[0.22em] md:tracking-[0.28em] text-xs md:text-sm lg:text-base text-gold-300 uppercase drop-shadow mt-1 whitespace-nowrap">
+                {couple.bride.name}
+              </span>
+            </div>
           </div>
 
           {/* Subtitle / Invitation Text */}
-          <div className="font-moulpali text-[10.5px] min-[380px]:text-[11.5px] sm:text-xs md:text-sm lg:text-[15px] text-gold-200/90 max-w-2xl mx-auto leading-relaxed text-center pt-0.5 sm:pt-1.5 drop-shadow tracking-normal">
+          <div className="font-moulpali text-[10.5px] min-[380px]:text-[11.5px] sm:text-xs md:text-sm lg:text-[15px] text-gold-200/90 max-w-2xl mx-auto leading-relaxed text-center pt-0.5 sm:pt-1 drop-shadow tracking-normal">
             {lang === 'kh' ? (
               <>
                 <p>សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ចូលរួមជា</p>
@@ -833,39 +832,39 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
           </div>
 
           {/* Gold Diamond Divider Line */}
-          <div className="w-full max-w-[220px] min-[380px]:max-w-[260px] sm:max-w-md md:max-w-lg lg:max-w-xl mx-auto py-0.5 sm:py-1.5 flex items-center justify-center">
+          <div className="w-full max-w-[190px] min-[380px]:max-w-[230px] sm:max-w-sm md:max-w-md lg:max-w-xl mx-auto py-0.5 sm:py-1 flex items-center justify-center">
             <img
               src={`${import.meta.env.BASE_URL}elements/gold-diamond-divider-line.webp`}
               alt=""
-              className="w-full h-auto max-h-3 sm:max-h-4.5 md:max-h-5 object-contain opacity-95 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
+              className="w-full h-auto max-h-2.5 sm:max-h-4 md:max-h-5 object-contain opacity-95 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
             />
           </div>
 
-          {/* Primary Wedding Date (Single line on mobile & desktop) */}
-          <h3 className="font-moulpali text-[17px] min-[380px]:text-[19px] min-[420px]:text-[21px] sm:text-3xl md:text-4xl lg:text-[44px] text-gold-100 drop-shadow-[0_2px_22px_rgba(212,175,55,0.5)] tracking-normal leading-snug py-0.5 whitespace-nowrap">
+          {/* Primary Wedding Date (Wraps cleanly inside iPad/Mobile arch, single line on Desktop) */}
+          <h3 className="font-moulpali text-[17px] min-[380px]:text-[19px] min-[420px]:text-[21px] sm:text-2xl md:text-3xl lg:text-[42px] text-gold-100 drop-shadow-[0_2px_22px_rgba(212,175,55,0.5)] tracking-normal leading-snug py-0.5 lg:whitespace-nowrap max-w-[260px] min-[380px]:max-w-xs sm:max-w-md lg:max-w-none mx-auto">
             {lang === 'kh' ? 'ថ្ងៃសៅរ៍ ១៥ ខែឧសភា ឆ្នាំ២០២៧' : 'Saturday, May 15, 2027'}
           </h3>
 
           {/* Lunar Calendar Date */}
-          <p className="font-moulpali text-[10px] min-[380px]:text-[11px] sm:text-xs md:text-sm text-gold-300/85 tracking-normal leading-relaxed drop-shadow">
+          <p className="font-moulpali text-[10px] min-[380px]:text-[11px] sm:text-xs md:text-sm text-gold-300/85 tracking-normal leading-relaxed drop-shadow max-w-[250px] min-[380px]:max-w-xs sm:max-w-lg mx-auto">
             {lang === 'kh'
               ? (config.event.lunarDate || 'ថ្ងៃសៅរ៍ ១០កើត ខែពិសាខ ឆ្នាំថោះ នព្វស័ក ព.ស. ២៥៧១')
               : 'Saturday, 10th Waxing Moon of Visakha, Year of the Rabbit, B.E. 2571'}
           </p>
 
           {/* Gold Diamond Divider Line */}
-          <div className="w-full max-w-[200px] min-[380px]:max-w-[240px] sm:max-w-md md:max-w-lg lg:max-w-xl mx-auto py-0.5 sm:py-1.5 flex items-center justify-center">
+          <div className="w-full max-w-[180px] min-[380px]:max-w-[220px] sm:max-w-sm md:max-w-md lg:max-w-xl mx-auto py-0.5 sm:py-1 flex items-center justify-center">
             <img
               src={`${import.meta.env.BASE_URL}elements/gold-diamond-divider-line.webp`}
               alt=""
-              className="w-full h-auto max-h-3 sm:max-h-4.5 md:max-h-5 object-contain opacity-95 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
+              className="w-full h-auto max-h-2.5 sm:max-h-4 md:max-h-5 object-contain opacity-95 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.35)]"
             />
           </div>
 
-          {/* Venue Tag & View Map */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 text-gold-200 text-xs sm:text-sm md:text-base pt-0.5 sm:pt-1">
+          {/* Venue Tag & View Map (Inline on iPad/Desktop; Venue above RSVP & Map below RSVP on Mobile) */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-3.5 text-gold-200 text-xs sm:text-sm md:text-base pt-0.5">
             <div className="inline-flex items-center gap-1.5 sm:gap-2 drop-shadow">
-              <MapPin className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-gold-400 flex-shrink-0" />
+              <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-gold-400 flex-shrink-0" />
               <span className="font-moulpali font-normal text-[11px] min-[380px]:text-xs sm:text-sm md:text-base">
                 {lang === 'kh' ? 'ទីបញ្ជាការដ្ឋានអង្គរក្ស ទួលក្រសាំង' : event.venue.name}
               </span>
@@ -877,32 +876,48 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                 e.preventDefault();
                 handleNavClick('#location');
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded border border-gold-400/60 hover:border-gold-300 text-gold-300 hover:text-white bg-slate-900/50 hover:bg-gold-500/15 text-[11px] sm:text-sm font-moulpali transition-all cursor-pointer shadow-sm"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded border border-gold-400/60 hover:border-gold-300 text-gold-300 hover:text-white bg-slate-900/50 hover:bg-gold-500/15 text-xs md:text-sm font-moulpali transition-all cursor-pointer shadow-sm"
             >
+              <MapIcon className="w-3.5 h-3.5 text-gold-400" />
               <span>{lang === 'kh' ? 'មើលផែនទី' : 'View Map'}</span>
             </a>
           </div>
 
-          {/* Bottom RSVP / Confirm Attendance Button flanked by Diamond Motifs */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 pt-1.5 sm:pt-2 pb-0.5">
+          {/* Bottom RSVP / Confirm Attendance Button flanked by Diamond Motifs on iPad/Desktop */}
+          <div className="flex items-center justify-center gap-2 sm:gap-4 pt-1 sm:pt-1.5 pb-0.5">
             <img
               src={`${import.meta.env.BASE_URL}elements/gold-diamond-cluster.png`}
               alt=""
-              className="w-4 min-[380px]:w-5 sm:w-8 md:w-9 h-auto opacity-90 flex-shrink-0 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]"
+              className="hidden sm:block w-7 md:w-9 h-auto opacity-90 flex-shrink-0 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]"
             />
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => handleNavClick('#rsvp')}
-              className="group relative px-5 py-2 min-[380px]:px-7 min-[380px]:py-2.5 sm:px-11 sm:py-2.5 md:px-14 md:py-3 rounded-full font-moulpali text-xs sm:text-base md:text-lg font-normal text-royal-950 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 shadow-xl shadow-gold-500/30 hover:shadow-gold-500/50 transition-all duration-300 cursor-pointer whitespace-nowrap"
+              className="group relative px-6 py-2 min-[380px]:px-8 min-[380px]:py-2.5 sm:px-10 sm:py-2.5 md:px-14 md:py-3 rounded-full font-moulpali text-xs sm:text-sm md:text-base lg:text-lg font-normal text-royal-950 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 shadow-xl shadow-gold-500/30 hover:shadow-gold-500/50 transition-all duration-300 cursor-pointer whitespace-nowrap"
             >
               <span>{lang === 'kh' ? 'បញ្ជាក់វត្តមាន' : 'Confirm Attendance (RSVP)'}</span>
             </motion.button>
             <img
               src={`${import.meta.env.BASE_URL}elements/gold-diamond-cluster.png`}
               alt=""
-              className="w-4 min-[380px]:w-5 sm:w-8 md:w-9 h-auto opacity-90 flex-shrink-0 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]"
+              className="hidden sm:block w-7 md:w-9 h-auto opacity-90 flex-shrink-0 filter drop-shadow-[0_0_8px_rgba(255,215,0,0.3)]"
             />
+          </div>
+
+          {/* Mobile View Map Button neatly below RSVP between corner flowers */}
+          <div className="sm:hidden pt-0.5">
+            <a
+              href="#location"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick('#location');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-gold-400/60 hover:border-gold-300 text-gold-300 hover:text-white bg-slate-900/55 hover:bg-gold-500/15 text-[11px] font-moulpali transition-all cursor-pointer shadow-sm"
+            >
+              <MapIcon className="w-3.5 h-3.5 text-gold-400" />
+              <span>{lang === 'kh' ? 'មើលផែនទី' : 'View Map'}</span>
+            </a>
           </div>
 
         </div>

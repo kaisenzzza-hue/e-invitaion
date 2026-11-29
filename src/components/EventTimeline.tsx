@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock, MapPin, Sparkles, Calendar, Heart, Sun, MoonStar } from 'lucide-react';
 import { TimelineEvent } from '../types';
+import { KhmerCardOrnaments } from './KhmerCardOrnaments';
 
 interface EventTimelineProps {
   events: TimelineEvent[];
@@ -10,10 +11,12 @@ export const EventTimeline: React.FC<EventTimelineProps> = ({ events }) => {
   return (
     <section
       id="timeline"
-      className="program-section py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-4xl mx-auto relative select-none overflow-hidden"
+      className="program-section py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-4xl mx-auto relative select-none"
     >
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full" />
+      </div>
 
       {/* Section Header */}
       <div className="program-heading text-center mb-10 sm:mb-16 relative z-10">
@@ -51,9 +54,10 @@ export const EventTimeline: React.FC<EventTimelineProps> = ({ events }) => {
             <li key={item.time + item.title} className="program-event relative group">
               <span className="program-joint" aria-hidden="true" />
 
-              {/* Event Content Card connected to vine via side brass eyelet */}
-              <div className="program-card relative p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/90 md:bg-royal-950/75 hover:bg-royal-950/90 border border-gold-500/25 hover:border-gold-400/55 transition-all duration-300 shadow-xl md:backdrop-blur-md">
+              {/* Event Content Card connected to vine via side brass eyelet & gallery-matched Khmer floral frame */}
+              <div className="program-card khmer-ornate-card relative px-6 py-5 sm:px-8 sm:py-6 md:backdrop-blur-md">
                 <span className="program-eyelet" aria-hidden="true" />
+                <KhmerCardOrnaments />
 
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div className="flex flex-wrap items-center gap-2">

@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Gift, QrCode, Copy, Check, Sparkles, Heart } from 'lucide-react';
 import { BankAccount } from '../types';
 
+const diamondClusterUrl = import.meta.env.BASE_URL + 'elements/gold-diamond-cluster.png';
+const diamondDividerUrl = import.meta.env.BASE_URL + 'elements/gold-diamond-divider-line.webp';
+
 interface GiftRegistryModalProps {
   accounts: BankAccount[];
 }
@@ -46,20 +49,29 @@ export const GiftRegistryModal: React.FC<GiftRegistryModalProps> = ({ accounts }
         </p>
       </div>
 
-      <div data-vine-anchor className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-2xl mx-auto relative z-10 pt-3">
+      <div data-vine-anchor className="grid grid-cols-1 sm:grid-cols-2 gap-7 max-w-2xl mx-auto relative z-10 pt-7 sm:pt-6">
         <span className="vine-section-eyelet vine-section-eyelet-rail" aria-hidden="true" />
         {accounts.map((bank, index) => (
           <div
             key={index}
-            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-royal-950/90 md:bg-royal-950/80 border border-gold-500/25 gold-border-glow shadow-xl md:backdrop-blur-md flex flex-col items-center justify-between text-center transform transition-transform hover:-translate-y-1"
+            className="khmer-gift-card relative p-6 sm:p-7 md:backdrop-blur-md flex flex-col items-center justify-between text-center"
           >
-            <div className="w-full">
-              <span className="inline-block px-3.5 py-1 rounded-xl bg-gold-500/15 border border-gold-400/30 text-gold-300 text-xs font-semibold mb-3">
+            <img
+              src={diamondClusterUrl}
+              alt=""
+              width={220}
+              height={103}
+              decoding="async"
+              aria-hidden="true"
+              className="khmer-gift-crest"
+            />
+            <div className="w-full relative z-[1]">
+              <span className="inline-block px-4 py-1 mt-1 rounded-full bg-gold-500/15 border border-[#e7bd74]/40 text-gold-200 text-xs font-semibold tracking-wide mb-3">
                 {bank.bankName}
               </span>
 
               {bank.qrCodeUrl && (
-                <div className="relative w-40 h-40 sm:w-48 sm:h-48 mx-auto p-3 bg-white rounded-2xl shadow-lg my-3 flex items-center justify-center border border-gold-400/40">
+                <div className="relative w-40 h-40 sm:w-48 sm:h-48 mx-auto p-3 bg-white rounded-2xl shadow-lg my-3 flex items-center justify-center border-2 border-[#e7bd74]/75 ring-1 ring-[#e7bd74]/25 ring-offset-2 ring-offset-[#0d1220]">
                   <img
                     src={bank.qrCodeUrl}
                     alt={`${bank.bankName} QR Code`}
@@ -75,7 +87,17 @@ export const GiftRegistryModal: React.FC<GiftRegistryModalProps> = ({ accounts }
                 </div>
               )}
 
-              <p className="text-[11px] uppercase tracking-wider text-slate-400 mt-2 font-sans">ឈ្មោះគណនី / Account Name</p>
+              <img
+                src={diamondDividerUrl}
+                alt=""
+                width={1653}
+                height={103}
+                decoding="async"
+                aria-hidden="true"
+                className="w-36 sm:w-44 h-auto mx-auto my-2 opacity-80 pointer-events-none"
+              />
+
+              <p className="text-[11px] uppercase tracking-wider text-slate-400 mt-1 font-sans">ឈ្មោះគណនី / Account Name</p>
               <p className="text-sm sm:text-base font-serif font-bold text-gold-200 mt-0.5">{bank.accountName}</p>
 
               <p className="text-[11px] uppercase tracking-wider text-slate-400 mt-2 font-sans">លេខគណនី / Account Number</p>
@@ -84,7 +106,7 @@ export const GiftRegistryModal: React.FC<GiftRegistryModalProps> = ({ accounts }
 
             <button
               onClick={() => handleCopy(bank.accountNumber, bank.bankName)}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 border border-gold-500/30 text-gold-200 text-xs font-medium hover:bg-slate-800 transition-colors shadow-sm cursor-pointer"
+              className="relative z-[1] mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-[#e7bd74]/40 text-gold-200 text-xs font-medium hover:bg-slate-800 hover:border-[#f4d58d]/70 transition-colors shadow-sm cursor-pointer"
             >
               {copiedBank === bank.bankName ? (
                 <>

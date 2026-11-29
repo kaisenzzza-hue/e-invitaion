@@ -227,6 +227,7 @@ export function OurStorySection({
     const rootEl: HTMLDivElement = root;
 
     const svg = rootEl.querySelector<SVGSVGElement>('.memory-vine')!;
+    const foliageLayer = svg.querySelector<SVGGElement>('.vine-foliage-layer');
     const storyAndProgram = rootEl.querySelector<HTMLElement>('.story-and-program')!;
     const memoryList = rootEl.querySelector<HTMLElement>('.memory-list');
     const header = rootEl.querySelector<HTMLElement>('.memory-heading')!;
@@ -244,6 +245,15 @@ export function OurStorySection({
     let paths: VineTrack[] = [];
     const drawn = new Map<SVGPathElement, number>();
     let reveals: RevealItem[] = [];
+    let foliageTargets: Array<{
+      pathEl: SVGPathElement;
+      length: number;
+      from: number;
+      to: number;
+      spacing: number;
+      scale: number;
+    }> = [];
+    let blossomCenters: Array<{ x: number; y: number }> = [];
 
     let targetTip = 0;
     let displayTip = 0;
@@ -273,6 +283,19 @@ export function OurStorySection({
         p.style.strokeDashoffset = String(DASH_LEN * (1 - progress));
       });
       paths.push({ layers, primary, from, to, progress, length, samples: sampleTrackPoints(primary, length) });
+
+      const isHeart = group.classList.contains('vine-heart-group');
+      const isTwig = group.classList.contains('is-twig');
+      if (length > 52 && !isTwig && !isHeart) {
+        foliageTargets.push({
+          pathEl: primary,
+          length,
+          from,
+          to,
+          spacing: 74,
+          scale: 0.92,
+        });
+      }
       return primary;
     };
 
@@ -290,6 +313,9 @@ export function OurStorySection({
       if (!element) return;
       element.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${angle.toFixed(1)})`);
       reveals.push({ element, at, grown: element.classList.contains('is-grown') });
+      if (element.classList.contains('vine-flower-node')) {
+        blossomCenters.push({ x: px, y: py });
+      }
     };
 
     const safePoint = (pathEl: SVGPathElement | null, ratio: number) => {
@@ -340,12 +366,6 @@ export function OurStorySection({
         curlPt.y + 38
       );
 
-      const leaf1Pt = safePoint(trunkPath, 0.34);
-      placeNode(seg(`${prefix}-leaf-a-${segIdx}`), leaf1Pt.x, leaf1Pt.y, colorIdx % 2 ? -12 : 14, y + (ny - y) * 0.34);
-
-      const leaf2Pt = safePoint(trunkPath, 0.7);
-      placeNode(seg(`${prefix}-leaf-b-${segIdx}`), leaf2Pt.x, leaf2Pt.y, colorIdx % 2 ? 16 : -18, y + (ny - y) * 0.7);
-
       const archLeafPt = safePoint(branchPath, 0.52);
       const droopAngle = dx >= 0 ? -4 : 184;
       placeNode(seg(`${prefix}-twig-leaf-${segIdx}`), archLeafPt.x, archLeafPt.y, droopAngle, ny + 44);
@@ -373,6 +393,9 @@ export function OurStorySection({
 
       paths = [];
       reveals = [];
+      foliageTargets = [];
+      blossomCenters = [];
+      if (foliageLayer) foliageLayer.replaceChildren();
 
       const heroX = desktop ? gutter + 64 : 30;
       const heroY = Math.max(80, headTop + 26);
@@ -401,10 +424,6 @@ export function OurStorySection({
       );
 
       placeNode(svg.querySelector('.vine-countdown-flower'), midX, midY, -12, midY - 4);
-
-      const countdownLeafPt = safePoint(leadPath, 0.74);
-      placeNode(svg.querySelector('.vine-countdown-leaf'), countdownLeafPt.x, countdownLeafPt.y, -14, countdownLeafPt.y);
-
       placeNode(svg.querySelector('.vine-hero-flower'), heroX, heroY, -8, heroY - 6);
 
       const leadEndX = desktop ? gutter + 58 : 28;
@@ -468,14 +487,12 @@ export function OurStorySection({
         const programHeadRect = program.querySelector('.program-heading')!.getBoundingClientRect();
         const headerNodeY = Math.max(storyEnd - 8, programHeadRect.top - bounds.top + 38);
 
-        const bridgePath = setGroupPath(
+        setGroupPath(
           svg.querySelector('.program-bridge-group'),
           `M ${x} ${y} C ${x + bend} ${y + (storyEnd - y) * 0.52} ${railX - bend * 0.5} ${headerNodeY - 36} ${railX} ${headerNodeY}`,
           y,
           headerNodeY
         );
-        const bridgeLeaf = safePoint(bridgePath, 0.55);
-        placeNode(seg('program-bridge-leaf'), bridgeLeaf.x, bridgeLeaf.y, 16, y + (headerNodeY - y) * 0.55);
         placeNode(seg('program-header-node'), railX, headerNodeY, -10, headerNodeY - 4);
 
         let previousY = headerNodeY;
@@ -514,8 +531,6 @@ export function OurStorySection({
             previousY + (jointY - previousY) * 0.56
           );
 
-          const leafPt = safePoint(linePath, 0.62);
-          placeNode(seg(`program-leaf-a-${index}`), leafPt.x, leafPt.y, index % 2 ? -16 : 16, previousY + (jointY - previousY) * 0.62);
           placeNode(seg(`program-clasp-${index}`), ax, ay, 0, jointY + 24);
           placeNode(seg(`program-node-${index}`), railX, jointY, index % 2 ? 10 : -12, jointY - 4);
           reveals.push({ element: ceremony, at: jointY + 12, grown: ceremony.classList.contains('is-grown') });
@@ -594,14 +609,12 @@ export function OurStorySection({
         const entryX = lowerLaneX;
         const entryY = Math.max(y + 54, first.y - 24);
         const entryHalf = (entryY - y) * 0.5;
-        const entryStem = setGroupPath(
+        setGroupPath(
           seg('gallery-entry-stem'),
           `M ${x} ${y} C ${x + lowerBend} ${y + entryHalf} ${entryX - lowerBend} ${entryY - entryHalf} ${entryX} ${entryY}`,
           y,
           entryY
         );
-        const entryLeaf = safePoint(entryStem, 0.5);
-        placeNode(seg('gallery-entry-leaf'), entryLeaf.x, entryLeaf.y, 14, y + entryHalf);
         placeNode(seg('gallery-entry-node'), entryX, entryY, -10, entryY - 6);
 
         // Arch from gallery entry node over to Photo 1's top clasp
@@ -654,19 +667,15 @@ export function OurStorySection({
           }
 
           const linkPath = setGroupPath(seg(`gallery-link-${k}`), linkD, fromY, toY);
-          const leaf1 = safePoint(linkPath, 0.28);
           const curl = safePoint(linkPath, 0.52);
-          const leaf2 = safePoint(linkPath, 0.76);
           const curlDir = next.x >= curr.x ? 1 : -1;
 
-          placeNode(seg(`gallery-leaf-a-${k}`), leaf1.x, leaf1.y, k % 2 ? -18 : 18, fromY + (toY - fromY) * 0.28);
           setSinglePath(
             seg<SVGPathElement>(`gallery-tendril-${k}`),
             `M ${curl.x} ${curl.y} C ${curl.x + curlDir * 14} ${curl.y + 6} ${curl.x + curlDir * 18} ${curl.y + 20} ${curl.x + curlDir * 8} ${curl.y + 21} C ${curl.x + curlDir * 2} ${curl.y + 21} ${curl.x + curlDir * 4} ${curl.y + 14} ${curl.x + curlDir * 9} ${curl.y + 15}`,
             fromY + (toY - fromY) * 0.48,
             fromY + (toY - fromY) * 0.64
           );
-          placeNode(seg(`gallery-leaf-b-${k}`), leaf2.x, leaf2.y, k % 2 ? 16 : -16, fromY + (toY - fromY) * 0.74);
           placeNode(seg(`gallery-node-${k + 1}`), next.x, next.y, k % 2 ? 10 : -10, toY - 4);
         }
 
@@ -676,7 +685,7 @@ export function OurStorySection({
         const exitMidY = last.top + last.height * 0.65;
         const exitX = lowerLaneX;
         const exitY = last.bottom + 46;
-        const exitPath = setGroupPath(
+        setGroupPath(
           seg('gallery-exit-stem'),
           [
             `M ${last.x} ${last.y}`,
@@ -686,8 +695,6 @@ export function OurStorySection({
           last.y,
           exitY
         );
-        const exitLeaf = safePoint(exitPath, 0.56);
-        placeNode(seg('gallery-exit-leaf'), exitLeaf.x, exitLeaf.y, -18, last.y + (exitY - last.y) * 0.56);
 
         x = exitX;
         y = exitY;
@@ -712,14 +719,12 @@ export function OurStorySection({
       const tipY = hTop + hh - 6;
 
       const entryY = cleftY - 12;
-      const tailPath = setGroupPath(
+      setGroupPath(
         svg.querySelector('.vine-tail-group'),
         `M ${x} ${y} C ${x + lowerBend} ${y + (entryY - y) * 0.45} ${lowerLaneX - lowerBend * 0.5} ${entryY - 40} ${lowerLaneX} ${entryY} C ${lowerLaneX + (hx - lowerLaneX) * 0.3} ${cleftY - hh * 0.14} ${hx - hw * 0.16} ${cleftY - hh * 0.12} ${hx} ${cleftY}`,
         y,
         cleftY
       );
-      const tailLeafPt = safePoint(tailPath, 0.42);
-      placeNode(svg.querySelector('.vine-tail-leaf'), tailLeafPt.x, tailLeafPt.y, -14, y + (cleftY - y) * 0.42);
 
       const heartPath = setGroupPath(
         svg.querySelector('.vine-heart-group'),
@@ -734,15 +739,99 @@ export function OurStorySection({
         tipY
       );
 
-      const heartRightLeaf = safePoint(heartPath, 0.24);
-      placeNode(svg.querySelector('.vine-heart-leaf-r'), heartRightLeaf.x, heartRightLeaf.y, 44, hTop + hh * 0.42);
-
-      const heartLeftLeaf = safePoint(heartPath, 0.76);
-      placeNode(svg.querySelector('.vine-heart-leaf-l'), heartLeftLeaf.x, heartLeftLeaf.y, -44, hTop + hh * 0.74);
+      const heartLeaves: Array<{ ratio: number; tpl: string; angle: number; flip: number; scale: number; at: number }> = [
+        { ratio: 0.12, tpl: '#tpl-vine-leaf-a', angle: 28, flip: 1, scale: 0.86, at: hTop + hh * 0.2 },
+        { ratio: 0.24, tpl: '#tpl-vine-leaf-pair', angle: 44, flip: 1, scale: 0.96, at: hTop + hh * 0.42 },
+        { ratio: 0.38, tpl: '#tpl-vine-leaf-b', angle: 18, flip: 1, scale: 0.84, at: hTop + hh * 0.64 },
+        { ratio: 0.62, tpl: '#tpl-vine-leaf-b', angle: -18, flip: -1, scale: 0.84, at: hTop + hh * 0.82 },
+        { ratio: 0.76, tpl: '#tpl-vine-leaf-pair', angle: -44, flip: 1, scale: 0.96, at: hTop + hh * 0.74 },
+        { ratio: 0.88, tpl: '#tpl-vine-leaf-a', angle: -28, flip: -1, scale: 0.86, at: hTop + hh * 0.56 },
+      ];
 
       placeNode(svg.querySelector('.vine-heart-bud'), hx, tipY, 0, hTop + hh * 0.72);
       placeNode(svg.querySelector('.vine-end'), hx, cleftY, 0, tipY - 8);
       placeNode(svg.querySelector('.vine-heart-glow'), hx, hy, 0, tipY - 8);
+
+      // Populate more BotanicalLeaf nodes directly on the vine (branching outward left/right/pair)
+      if (foliageLayer) {
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const templates = ['#tpl-vine-leaf-a', '#tpl-vine-leaf-b', '#tpl-vine-leaf-pair', '#tpl-vine-leaf-bud'] as const;
+        const fragment = document.createDocumentFragment();
+        let leafIdx = 0;
+
+        const appendLeafNode = (
+          px: number,
+          py: number,
+          angle: number,
+          flipX: number,
+          leafScale: number,
+          tplId: string,
+          at: number,
+          isLeft: boolean
+        ) => {
+          const outer = document.createElementNS(SVG_NS, 'g');
+          outer.setAttribute('class', `vine-growth ${isLeft ? 'vine-leaf-b' : 'vine-leaf-a'}`);
+          outer.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+
+          const inner = document.createElementNS(SVG_NS, 'g');
+          const useEl = document.createElementNS(SVG_NS, 'use');
+          useEl.setAttribute('href', tplId);
+          useEl.setAttribute('transform', `scale(${(flipX * leafScale).toFixed(2)} ${leafScale.toFixed(2)})`);
+          inner.appendChild(useEl);
+          outer.appendChild(inner);
+          fragment.appendChild(outer);
+
+          reveals.push({ element: outer, at, grown: false });
+        };
+
+        for (const target of foliageTargets) {
+          const { pathEl, length, from, to, spacing, scale } = target;
+          const usableStart = Math.min(26, length * 0.14);
+          const usableEnd = Math.max(usableStart, length - Math.min(26, length * 0.14));
+          const span = usableEnd - usableStart;
+          if (span < 20) continue;
+
+          const count = Math.max(1, Math.floor(span / spacing) + 1);
+          for (let i = 0; i < count; i++) {
+            const dist = count === 1 ? length * 0.5 : usableStart + (span * i) / (count - 1);
+            const pt = pathEl.getPointAtLength(dist);
+
+            // Skip points directly under flower blossom centers
+            let nearBlossom = false;
+            for (const bc of blossomCenters) {
+              const dxB = pt.x - bc.x;
+              const dyB = pt.y - bc.y;
+              if (dxB * dxB + dyB * dyB < 26 * 26) {
+                nearBlossom = true;
+                break;
+              }
+            }
+            if (nearBlossom) continue;
+
+            const isLeft = leafIdx % 2 === 1;
+            const isPair = leafIdx % 5 === 2;
+            const tplId = isPair ? templates[2] : leafIdx % 6 === 5 ? templates[3] : templates[leafIdx % 2];
+            const flipX = isPair ? 1 : isLeft ? -1 : 1;
+            const angle = isPair
+              ? (leafIdx % 2 === 0 ? 12 : -12)
+              : (isLeft ? -1 : 1) * (10 + (leafIdx % 3) * 4);
+            const leafScale = scale * (isPair ? 0.88 : 0.82 + (leafIdx % 3) * 0.08);
+
+            const ratio = dist / length;
+            appendLeafNode(pt.x, pt.y, angle, flipX, leafScale, tplId, from + (to - from) * ratio, isLeft);
+            leafIdx++;
+          }
+        }
+
+        if (heartPath) {
+          for (const hl of heartLeaves) {
+            const pt = safePoint(heartPath, hl.ratio);
+            appendLeafNode(pt.x, pt.y, hl.angle, hl.flip, hl.scale, hl.tpl, hl.at, hl.flip < 0);
+          }
+        }
+
+        foliageLayer.appendChild(fragment);
+      }
 
       svgDocTop = bounds.top + window.scrollY;
       cachedViewportHeight = window.innerHeight;
@@ -997,6 +1086,73 @@ export function OurStorySection({
             <stop offset="70%" stopColor="rgba(218, 167, 100, 0.3)" />
             <stop offset="100%" stopColor="rgba(218, 167, 100, 0)" />
           </radialGradient>
+
+          {/* Curved Botanical Leaf Templates matching original BotanicalLeaf (sweeping gently off +X) */}
+          <g id="tpl-vine-leaf-a" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M0 0 Q5 -4 8 -6" fill="none" stroke="#9b8946" strokeWidth="1.25" />
+            <path
+              d="M5 -4 C10 -15 24 -20 34 -16 C28 -4 16 1 5 -4 Z"
+              fill="url(#leaf-grad-a)"
+              stroke="#cfb96f"
+              strokeWidth="0.8"
+            />
+            <path d="M6 -4.5 Q19 -11 31 -15" fill="none" stroke="#e4d491" strokeWidth="0.65" opacity="0.85" />
+            <path
+              d="M14 -8 L19 -14 M21 -11 L26 -15 M15 -7 L22 -6"
+              fill="none"
+              stroke="#e4d491"
+              strokeWidth="0.45"
+              opacity="0.55"
+            />
+          </g>
+
+          <g id="tpl-vine-leaf-b" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M0 0 Q4.5 -3.5 7 -5.5" fill="none" stroke="#8e7d3f" strokeWidth="1.15" />
+            <path
+              d="M4.5 -3.5 C9 -13 21 -17 30 -13.5 C24.5 -3 14 1.2 4.5 -3.5 Z"
+              fill="url(#leaf-grad-b)"
+              stroke="#bfa85f"
+              strokeWidth="0.75"
+            />
+            <path d="M5.5 -4 Q16.5 -9.5 27 -12.8" fill="none" stroke="#d8c67e" strokeWidth="0.6" opacity="0.8" />
+            <path
+              d="M12 -7 L16.5 -12 M18.5 -9.5 L22.5 -12.8 M13 -6 L19 -5"
+              fill="none"
+              stroke="#d8c67e"
+              strokeWidth="0.42"
+              opacity="0.52"
+            />
+          </g>
+
+          <g id="tpl-vine-leaf-bud" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M0 0 Q3.5 -2.5 5.5 -4" fill="none" stroke="#9b8946" strokeWidth="1.05" />
+            <path
+              d="M3.5 -2.5 C7 -10 16 -13 22 -10 C18 -2.5 10 0.8 3.5 -2.5 Z"
+              fill="url(#leaf-grad-a)"
+              stroke="#d6c276"
+              strokeWidth="0.7"
+            />
+            <path d="M4.5 -3 Q12 -7 19.5 -9.5" fill="none" stroke="#ebd999" strokeWidth="0.55" opacity="0.82" />
+          </g>
+
+          <g id="tpl-vine-leaf-pair" strokeLinecap="round" strokeLinejoin="round">
+            <path
+              d="M0 0 C5 -8 17 -15 28 -14 C23 -3 12 2 0 0 Z"
+              fill="url(#leaf-grad-a)"
+              stroke="#c9b46c"
+              strokeWidth="0.75"
+            />
+            <path d="M1 -0.5 Q14 -7 25 -13" fill="none" stroke="#dfd08d" strokeWidth="0.65" opacity="0.85" />
+            <path d="M10 -5 L15 -10 M16 -8 L21 -12" fill="none" stroke="#dfd08d" strokeWidth="0.45" opacity="0.55" />
+            <path
+              d="M-1 1 C-10 1 -20 7 -24 16 C-13 17 -4 11 -1 1 Z"
+              fill="url(#leaf-grad-b)"
+              stroke="#bfa85f"
+              strokeWidth="0.75"
+            />
+            <path d="M-2 2 Q-12 8 -21 14.5" fill="none" stroke="#d8c67e" strokeWidth="0.6" opacity="0.8" />
+            <path d="M-9 6 L-14 7 M-14 10 L-19 11" fill="none" stroke="#d8c67e" strokeWidth="0.45" opacity="0.55" />
+          </g>
         </defs>
 
         {/* LAYER 1: All Vine Stems, Branches & Tendrils (always rendered UNDER leaves & blossoms) */}
@@ -1085,21 +1241,13 @@ export function OurStorySection({
 
         {/* LAYER 2: Botanical Leaves & Brass Clasps (rendered OVER stems, UNDER blossoms) */}
         <g className="vine-leaves-layer">
+          <g className="vine-foliage-layer" />
           <g className="vine-seed vine-growth">
-            <BotanicalLeaf variant="pair" scale={0.9} />
-          </g>
-          <g className="vine-countdown-leaf vine-growth">
-            <BotanicalLeaf variant="left" scale={0.88} />
+            <BotanicalLeaf variant="pair" scale={0.95} />
           </g>
 
           {story.map((item, idx) => (
             <g key={item.year + item.title}>
-              <g className="vine-leaf-a vine-growth" data-seg={`story-leaf-a-${idx}`}>
-                <BotanicalLeaf variant={idx % 2 ? 'left' : 'right'} scale={0.95} />
-              </g>
-              <g className="vine-leaf-b vine-growth" data-seg={`story-leaf-b-${idx}`}>
-                <BotanicalLeaf variant={idx % 2 ? 'right' : 'left'} scale={0.82} />
-              </g>
               <g className="vine-twig-leaf vine-growth" data-seg={`story-twig-leaf-${idx}`}>
                 <BotanicalLeaf variant="droop" scale={0.85} />
               </g>
@@ -1109,75 +1257,30 @@ export function OurStorySection({
             </g>
           ))}
 
-          {events.length > 0 && (
-            <g className="vine-leaf-a vine-growth" data-seg="program-bridge-leaf">
-              <BotanicalLeaf variant="pair" scale={0.86} />
-            </g>
-          )}
           {events.map((item, idx) => (
             <g key={item.time + item.title}>
-              <g className="vine-leaf-a vine-growth" data-seg={`program-leaf-a-${idx}`}>
-                <BotanicalLeaf variant={idx % 2 ? 'left' : 'right'} scale={0.85} />
-              </g>
               <g className="vine-clasp vine-growth" data-seg={`program-clasp-${idx}`}>
                 <circle r="2.6" fill="#f3d88e" stroke="#6f5321" strokeWidth="0.9" />
               </g>
             </g>
           ))}
 
-          {LOWER_SECTIONS.map((name, idx) => {
-            const colorIdx = idx + story.length;
-            return (
-              <g key={name}>
-                <g className="vine-leaf-a vine-growth" data-seg={`lower-leaf-a-${idx}`}>
-                  <BotanicalLeaf variant={colorIdx % 2 ? 'left' : 'right'} scale={0.95} />
-                </g>
-                <g className="vine-leaf-b vine-growth" data-seg={`lower-leaf-b-${idx}`}>
-                  <BotanicalLeaf variant={colorIdx % 2 ? 'right' : 'left'} scale={0.82} />
-                </g>
-                <g className="vine-twig-leaf vine-growth" data-seg={`lower-twig-leaf-${idx}`}>
-                  <BotanicalLeaf variant="droop" scale={0.85} />
-                </g>
-                <g className="vine-clasp vine-growth" data-seg={`lower-clasp-${idx}`}>
-                  <circle r="2.6" fill="#f3d88e" stroke="#6f5321" strokeWidth="0.9" />
-                </g>
-              </g>
-            );
-          })}
-
-          {galleryCount > 0 && (
-            <g>
-              <g className="vine-leaf-a vine-growth" data-seg="gallery-entry-leaf">
-                <BotanicalLeaf variant="right" scale={0.9} />
-              </g>
-              <g className="vine-twig-leaf vine-growth" data-seg="gallery-entry-twig-leaf">
+          {LOWER_SECTIONS.map((name, idx) => (
+            <g key={name}>
+              <g className="vine-twig-leaf vine-growth" data-seg={`lower-twig-leaf-${idx}`}>
                 <BotanicalLeaf variant="droop" scale={0.85} />
               </g>
-              {Array.from({ length: galleryLinks }).map((_, k) => (
-                <g key={`g-link-leaf-${k}`}>
-                  <g className="vine-leaf-a vine-growth" data-seg={`gallery-leaf-a-${k}`}>
-                    <BotanicalLeaf variant={k % 2 ? 'left' : 'right'} scale={0.88} />
-                  </g>
-                  <g className="vine-leaf-b vine-growth" data-seg={`gallery-leaf-b-${k}`}>
-                    <BotanicalLeaf variant={k % 2 ? 'right' : 'left'} scale={0.82} />
-                  </g>
-                </g>
-              ))}
-              <g className="vine-leaf-a vine-growth" data-seg="gallery-exit-leaf">
-                <BotanicalLeaf variant="left" scale={0.9} />
+              <g className="vine-clasp vine-growth" data-seg={`lower-clasp-${idx}`}>
+                <circle r="2.6" fill="#f3d88e" stroke="#6f5321" strokeWidth="0.9" />
               </g>
             </g>
-          )}
+          ))}
 
-          <g className="vine-tail-leaf vine-growth">
-            <BotanicalLeaf variant="pair" scale={0.9} />
-          </g>
-          <g className="vine-heart-leaf-r vine-growth">
-            <BotanicalLeaf variant="pair" scale={0.92} />
-          </g>
-          <g className="vine-heart-leaf-l vine-growth">
-            <BotanicalLeaf variant="pair" scale={0.92} />
-          </g>
+          {galleryCount > 0 && (
+            <g className="vine-twig-leaf vine-growth" data-seg="gallery-entry-twig-leaf">
+              <BotanicalLeaf variant="droop" scale={0.85} />
+            </g>
+          )}
         </g>
 
         {/* LAYER 3: Rumdul Blossoms, Buds & Active Spark (always rendered ON TOP of all vine connections) */}

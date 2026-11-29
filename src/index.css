@@ -43,6 +43,255 @@
   box-shadow: inset 0 0 15px rgba(218, 167, 100, 0.08), 0 0 20px rgba(218, 167, 100, 0.12);
 }
 
+/* Gallery-matched Khmer gold border, arched-top silhouette & corner floral scrollwork */
+.khmer-ornate-card {
+  border-radius: 18px 18px 4px 4px;
+  border: 1.5px solid rgba(231, 189, 116, 0.8);
+  background: linear-gradient(165deg, rgba(16, 20, 32, 0.9) 0%, rgba(10, 14, 24, 0.94) 100%);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.56),
+    0 0 22px rgba(231, 189, 116, 0.14),
+    inset 0 0 22px rgba(231, 189, 116, 0.08);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.35s ease,
+    background 0.3s ease;
+}
+
+.khmer-ornate-card:hover {
+  border-color: rgba(246, 214, 128, 0.96);
+  background: linear-gradient(165deg, rgba(20, 24, 38, 0.92) 0%, rgba(12, 16, 28, 0.95) 100%);
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.62),
+    0 0 30px rgba(231, 189, 116, 0.24),
+    inset 0 0 28px rgba(231, 189, 116, 0.12);
+}
+
+.khmer-ornate-ornament {
+  position: absolute;
+  bottom: -0.75px;
+  height: 112px;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.khmer-ornate-ornament-left {
+  left: -0.75px;
+  transform: translate(-55.78%, 4.49%);
+}
+
+.khmer-ornate-ornament-right {
+  right: -0.75px;
+  transform: translate(56.09%, 4.49%);
+}
+
+@media (min-width: 640px) {
+  .khmer-ornate-ornament {
+    height: 144px;
+  }
+}
+
+@media (min-width: 768px) {
+  .khmer-ornate-card {
+    border-radius: 22px 22px 6px 6px;
+    background: linear-gradient(165deg, rgba(16, 20, 32, 0.78) 0%, rgba(10, 14, 24, 0.84) 100%);
+  }
+  .khmer-ornate-ornament {
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+  }
+}
+
+/* RSVP Card: Double-hairline editorial frame with top-left gold bracket & single bottom-right floral scroll */
+.khmer-rsvp-card {
+  border-radius: 18px 18px 6px 6px;
+  border: 1.5px solid rgba(231, 189, 116, 0.8);
+  background: linear-gradient(165deg, rgba(16, 20, 32, 0.9) 0%, rgba(10, 14, 24, 0.94) 100%);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.56),
+    0 0 22px rgba(231, 189, 116, 0.14),
+    inset 0 0 24px rgba(231, 189, 116, 0.08);
+  transition: border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.khmer-rsvp-card::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 12px 12px 3px 3px;
+  border: 1px solid rgba(231, 189, 116, 0.22);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.khmer-rsvp-card::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  width: 22px;
+  height: 22px;
+  border-top: 1.5px solid rgba(246, 214, 128, 0.75);
+  border-left: 1.5px solid rgba(246, 214, 128, 0.75);
+  border-top-left-radius: 6px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.khmer-rsvp-card:hover {
+  border-color: rgba(246, 214, 128, 0.94);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(231, 189, 116, 0.22),
+    inset 0 0 28px rgba(231, 189, 116, 0.11);
+}
+
+/* Gift Registry Cards: Arched temple-inspired portrait cards crowned with Khmer diamond cluster */
+.khmer-gift-card {
+  border-radius: 36px 36px 12px 12px;
+  border: 1.5px solid rgba(231, 189, 116, 0.78);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(231, 189, 116, 0.14) 0%, transparent 58%),
+    linear-gradient(170deg, rgba(16, 20, 32, 0.9) 0%, rgba(10, 14, 24, 0.94) 100%);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.56),
+    0 0 22px rgba(231, 189, 116, 0.14),
+    inset 0 0 22px rgba(231, 189, 116, 0.08);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.khmer-gift-card::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 30px 30px 7px 7px;
+  border: 1px solid rgba(231, 189, 116, 0.22);
+  pointer-events: none;
+}
+
+.khmer-gift-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(246, 214, 128, 0.96);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.64),
+    0 0 30px rgba(231, 189, 116, 0.24),
+    inset 0 0 26px rgba(231, 189, 116, 0.12);
+}
+
+.khmer-gift-crest {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: auto;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Guestbook Wall Cards: Compact manuscript quote cards with 4 inset gold L-corner brackets */
+.khmer-wish-card {
+  border-radius: 14px;
+  border: 1px solid rgba(231, 189, 116, 0.45);
+  background: linear-gradient(165deg, rgba(16, 20, 32, 0.88) 0%, rgba(10, 14, 24, 0.93) 100%);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(231, 189, 116, 0.09),
+    inset 0 0 18px rgba(231, 189, 116, 0.06);
+  transition: transform 0.32s ease, border-color 0.3s ease, box-shadow 0.32s ease;
+}
+
+.khmer-wish-card::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 8px;
+  pointer-events: none;
+  background:
+    linear-gradient(#e7bd74, #e7bd74) top left / 14px 1.5px no-repeat,
+    linear-gradient(#e7bd74, #e7bd74) top left / 1.5px 14px no-repeat,
+    linear-gradient(#e7bd74, #e7bd74) top right / 14px 1.5px no-repeat,
+    linear-gradient(#e7bd74, #e7bd74) top right / 1.5px 14px no-repeat,
+    linear-gradient(#e7bd74, #e7bd74) bottom left / 14px 1.5px no-repeat,
+    linear-gradient(#e7bd74, #e7bd74) bottom left / 1.5px 14px no-repeat,
+    linear-gradient(#e7bd74, #e7bd74) bottom right / 14px 1.5px no-repeat,
+    linear-gradient(#e7bd74, #e7bd74) bottom right / 1.5px 14px no-repeat;
+  opacity: 0.62;
+  transition: opacity 0.3s ease;
+}
+
+.khmer-wish-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(246, 214, 128, 0.84);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.58),
+    0 0 24px rgba(231, 189, 116, 0.18),
+    inset 0 0 22px rgba(231, 189, 116, 0.1);
+}
+
+.khmer-wish-card:hover::before {
+  opacity: 1;
+}
+
+@media (min-width: 768px) {
+  .khmer-rsvp-card {
+    border-radius: 22px 22px 6px 6px;
+    background: linear-gradient(165deg, rgba(16, 20, 32, 0.78) 0%, rgba(10, 14, 24, 0.84) 100%);
+  }
+  .khmer-rsvp-card::before {
+    border-radius: 15px 15px 3px 3px;
+  }
+  .khmer-gift-card {
+    border-radius: 46px 46px 14px 14px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(231, 189, 116, 0.14) 0%, transparent 58%),
+      linear-gradient(170deg, rgba(16, 20, 32, 0.78) 0%, rgba(10, 14, 24, 0.84) 100%);
+  }
+  .khmer-gift-card::before {
+    border-radius: 39px 39px 8px 8px;
+  }
+  .khmer-gift-crest {
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+  }
+  .khmer-wish-card {
+    background: linear-gradient(165deg, rgba(16, 20, 32, 0.78) 0%, rgba(10, 14, 24, 0.84) 100%);
+  }
+}
+
+/* Footer: Seamless royal fade with double-rim gold calendar pill */
+.khmer-footer {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 12, 22, 0) 0%,
+    rgba(10, 14, 24, 0.65) 18%,
+    rgba(8, 11, 20, 0.92) 100%
+  );
+}
+
+.khmer-calendar-btn {
+  border: 1.5px solid rgba(231, 189, 116, 0.82);
+  background: linear-gradient(165deg, rgba(24, 23, 24, 0.92) 0%, rgba(12, 16, 28, 0.95) 100%);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.5),
+    0 0 18px rgba(231, 189, 116, 0.16),
+    inset 0 0 0 3px rgba(10, 14, 24, 0.88),
+    inset 0 0 0 4px rgba(231, 189, 116, 0.24);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.khmer-calendar-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(246, 214, 128, 0.98);
+  background: linear-gradient(165deg, rgba(36, 30, 24, 0.94) 0%, rgba(16, 20, 34, 0.96) 100%);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.58),
+    0 0 26px rgba(231, 189, 116, 0.28),
+    inset 0 0 0 3px rgba(10, 14, 24, 0.88),
+    inset 0 0 0 4px rgba(246, 214, 128, 0.42);
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
@@ -99,4 +348,36 @@
 .font-script,
 .font-pinyon {
   font-family: 'Pinyon Script', cursive;
+}
+
+/* Page 2 Responsive Arch Overlays: Mobile, iPad Portrait, Desktop/Landscape */
+.page2-frame-mobile {
+  display: block;
+}
+.page2-frame-ipad,
+.page2-frame-desktop {
+  display: none;
+}
+
+@media (min-width: 640px) and (max-width: 1023px),
+  (min-width: 1024px) and (max-width: 1199px) and (orientation: portrait) {
+  .page2-frame-mobile {
+    display: none;
+  }
+  .page2-frame-ipad {
+    display: block;
+  }
+  .page2-frame-desktop {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (orientation: landscape), (min-width: 1200px) {
+  .page2-frame-mobile,
+  .page2-frame-ipad {
+    display: none;
+  }
+  .page2-frame-desktop {
+    display: block;
+  }
 }

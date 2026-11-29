@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 import { Heart, Send, CheckCircle2, User, Users, Phone, MessageSquareQuote, Sparkles } from 'lucide-react';
 import { rsvpService } from '../services/rsvpService';
 import { RSVPSubmission } from '../types';
+import { KhmerCardOrnaments } from './KhmerCardOrnaments';
 
 interface RSVPFormProps {
   initialGuestName?: string;
@@ -58,9 +59,11 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
   };
 
   return (
-    <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-2xl mx-auto relative select-none overflow-hidden" id="rsvp">
+    <section className="py-12 sm:py-16 md:py-20 pl-4 pr-7 sm:px-8 max-w-2xl mx-auto relative select-none" id="rsvp">
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,480px)] h-[min(90vw,480px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,480px)] h-[min(90vw,480px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full" />
+      </div>
 
       {/* Section Header */}
       <div className="text-center mb-10 sm:mb-14 relative z-10">
@@ -88,8 +91,10 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
         </p>
       </div>
 
-      <div data-vine-anchor className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/90 md:bg-royal-950/80 gold-border-glow shadow-2xl md:backdrop-blur-md relative z-10">
+      <div data-vine-anchor className="khmer-rsvp-card p-6 sm:p-8 md:p-9 md:backdrop-blur-md relative z-10">
         <span className="vine-section-eyelet" aria-hidden="true" />
+        <KhmerCardOrnaments side="right" />
+        <div className="relative z-[2]">
         {submitted ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -162,7 +167,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
                   placeholder="ឧទាហរណ៍៖ លោក និងលោកស្រី / Mr. &amp; Mrs."
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-gold-500/30 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm transition-colors"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-[#e7bd74]/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#f4d58d] text-sm transition-colors"
                 />
               </div>
             </div>
@@ -181,7 +186,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
                     <select
                       value={guestCount}
                       onChange={(e) => setGuestCount(Number(e.target.value))}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-gold-500/30 text-slate-100 focus:outline-none focus:border-gold-400 text-sm transition-colors appearance-none cursor-pointer"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-[#e7bd74]/35 text-slate-100 focus:outline-none focus:border-[#f4d58d] text-sm transition-colors appearance-none cursor-pointer"
                     >
                       <option value={1}>1 នាក់ / 1 Guest (Just Me)</option>
                       <option value={2}>2 នាក់ / 2 Guests (With Partner)</option>
@@ -206,7 +211,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
                       placeholder="e.g. 012 345 678"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-gold-500/30 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm transition-colors"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-[#e7bd74]/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#f4d58d] text-sm transition-colors"
                     />
                   </div>
                 </div>
@@ -227,7 +232,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
                   placeholder="សរសេរពាក្យជូនពរនៅទីនេះ / Write your heartfelt message..."
                   value={wishes}
                   onChange={(e) => setWishes(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-gold-500/30 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-400 text-sm transition-colors resize-none"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border border-[#e7bd74]/35 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#f4d58d] text-sm transition-colors resize-none"
                 />
               </div>
             </div>
@@ -243,6 +248,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
             </button>
           </form>
         )}
+        </div>
       </div>
     </section>
   );

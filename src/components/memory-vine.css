@@ -537,6 +537,7 @@
 
 .program-list {
   padding-left: 44px;
+  padding-right: 12px;
 }
 
 .program-joint {
@@ -549,7 +550,7 @@
 
 .program-eyelet {
   position: absolute;
-  left: -6px;
+  left: -7px;
   top: 22px;
   z-index: 4;
   width: 12px;
@@ -574,14 +575,10 @@
 
 .program-card {
   transform-origin: 0 28px;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
 }
 
 .program-event:hover .program-card {
   transform: translateX(3px);
-  box-shadow:
-    0 20px 44px rgba(0, 0, 0, 0.58),
-    0 0 26px rgba(218, 175, 92, 0.16);
 }
 
 .program-heading {
@@ -591,6 +588,7 @@
 @media (min-width: 768px) {
   .program-list {
     padding-left: 64px;
+    padding-right: 24px;
   }
   .program-joint {
     left: -40px;
