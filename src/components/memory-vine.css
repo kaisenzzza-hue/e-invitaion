@@ -31,7 +31,7 @@
   stroke-linejoin: round;
   stroke-dasharray: 1005 1005;
   stroke-dashoffset: 1005;
-  transition: filter 0.35s ease, opacity 0.35s ease;
+  transition: opacity 0.35s ease;
 }
 
 .memory-vine .vine-layer-aura {
@@ -691,6 +691,32 @@
 
 [data-vine-anchor] {
   transform-origin: 50% 0;
-  rotate: calc(var(--vine-sway, 0deg) * 0.45);
+}
+
+/* Mobile & touch scroll optimization: avoid expensive SVG drop-shadow filters and 90+ simultaneous infinite keyframe repaints */
+@media (max-width: 767px), (hover: none) {
+  .vine-flower-node.is-grown .vine-blossom-img {
+    filter: none;
+  }
+  .vine-leaf-a.is-grown > g,
+  .vine-leaf-b.is-grown > g,
+  .vine-twig-leaf.is-grown > g,
+  .vine-countdown-leaf.is-grown > g,
+  .vine-seed.is-grown > g,
+  .vine-tail-leaf.is-grown > g,
+  .vine-heart-leaf-r.is-grown > g,
+  .vine-heart-leaf-l.is-grown > g,
+  .vine-heart-glow.is-grown > circle,
+  .vine-flower-node.is-grown .vine-pollen-dot,
+  .vine-mote {
+    animation: none !important;
+  }
+  .vine-ambient-motes {
+    display: none;
+  }
+  .memory-pendant {
+    rotate: 0deg;
+    will-change: auto;
+  }
 }
 

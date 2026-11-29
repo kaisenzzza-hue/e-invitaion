@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 let lenisInstance: Lenis | null = null;
 let isTickerAttached = false;
@@ -12,12 +13,12 @@ export function initSmoothScroll(): Lenis {
   if (lenisInstance) return lenisInstance;
 
   lenisInstance = new Lenis({
-    duration: 1.25,
+    duration: 1.15,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     orientation: 'vertical',
     gestureOrientation: 'vertical',
     smoothWheel: true,
-    touchMultiplier: 1.3,
+    syncTouch: false,
   });
 
   // Connect Lenis scroll events to GSAP ScrollTrigger
@@ -47,7 +48,9 @@ export function stopLenis(): void {
 export function startLenis(): void {
   if (lenisInstance) {
     lenisInstance.start();
-    ScrollTrigger.refresh();
+    requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
   }
 }
 

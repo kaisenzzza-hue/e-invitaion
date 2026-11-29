@@ -27,7 +27,7 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({
         <button
           onClick={onToggleFlowerRain}
           aria-label="Toggle Rumdul flower rain"
-          className={`group relative flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-300 shadow-xl backdrop-blur-md cursor-pointer ${
+          className={`group relative flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-300 shadow-xl md:backdrop-blur-md cursor-pointer ${
             isFlowerRainActive
               ? 'bg-slate-900/90 text-gold-300 border border-gold-400 shadow-gold-500/25'
               : 'bg-slate-950/80 text-slate-500 border border-slate-700/60 hover:text-gold-300 hover:border-gold-400/40'

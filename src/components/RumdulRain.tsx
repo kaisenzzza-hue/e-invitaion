@@ -27,7 +27,9 @@ function createFlowers(
     return seed / 4294967296;
   };
 
-  const count = Math.max(18, Math.min(54, Math.round((width * height) / 42000)));
+  const maxCount = width < 768 ? 20 : 54;
+  const minCount = width < 768 ? 14 : 18;
+  const count = Math.max(minCount, Math.min(maxCount, Math.round((width * height) / 42000)));
   const scale = Math.max(0.72, Math.min(1.3, Math.sqrt((width * height) / (760 * 1350))));
   const scrollWidth = Math.min(width * 0.94, (height * 0.94 * 760) / 925);
   const sideSpace = (width - scrollWidth) / 2;
@@ -149,29 +151,40 @@ export const RumdulRain: React.FC<RumdulRainProps> = ({
 
     let width = 1;
     let height = 1;
+    let initialized = false;
     let flowers: FlowerParticle[] = [];
     let frameId = 0;
     let disposed = false;
 
     const resize = () => {
+      let nextWidth = 1;
+      let nextHeight = 1;
       if (isFixed) {
-        width = Math.max(1, Math.round(window.innerWidth));
-        height = Math.max(1, Math.round(window.innerHeight));
+        nextWidth = Math.max(1, Math.round(window.innerWidth));
+        nextHeight = Math.max(1, Math.round(window.innerHeight));
+        // Ignore mobile browser URL-bar height changes during scroll to prevent mid-scroll canvas stutter
+        if (initialized && nextWidth === width && Math.abs(nextHeight - height) < 140) {
+          return;
+        }
       } else {
         const parent = canvas.parentElement;
         if (!parent) {
-          width = Math.max(1, Math.round(window.innerWidth));
-          height = Math.max(1, Math.round(window.innerHeight));
+          nextWidth = Math.max(1, Math.round(window.innerWidth));
+          nextHeight = Math.max(1, Math.round(window.innerHeight));
         } else {
-          width = Math.max(1, Math.round(parent.clientWidth));
-          height = Math.max(1, Math.round(parent.clientHeight));
+          nextWidth = Math.max(1, Math.round(parent.clientWidth));
+          nextHeight = Math.max(1, Math.round(parent.clientHeight));
         }
       }
 
-      const ratio = Math.max(
-        0.5,
-        Math.min(window.devicePixelRatio || 1, 1.5, 2300 / width, 1500 / height)
-      );
+      width = nextWidth;
+      height = nextHeight;
+      initialized = true;
+
+      const ratio =
+        width < 768
+          ? 1
+          : Math.max(0.5, Math.min(window.devicePixelRatio || 1, 1.5, 2300 / width, 1500 / height));
 
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
@@ -230,7 +243,7 @@ export const RumdulRain: React.FC<RumdulRainProps> = ({
       ref={canvasRef}
       className={`${
         isFixed
-          ? 'fixed inset-0 w-screen h-screen pointer-events-none'
+          ? 'fixed inset-0 w-full h-full pointer-events-none'
           : 'absolute inset-0 w-full h-full pointer-events-none'
       } ${className}`}
       aria-hidden="true"

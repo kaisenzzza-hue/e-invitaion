@@ -27,7 +27,7 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
   };
 
   return (
-    <footer className="pt-14 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 text-center border-t border-gold-500/20 bg-royal-950/45 backdrop-blur-[2px] relative select-none overflow-hidden">
+    <footer className="pt-14 sm:pt-20 pb-20 sm:pb-24 px-4 sm:px-6 text-center border-t border-gold-500/20 bg-royal-950/70 md:bg-royal-950/45 md:backdrop-blur-[2px] relative select-none overflow-hidden">
       <div className="max-w-2xl mx-auto space-y-5 sm:space-y-6">
         <button
           onClick={handleAddToCalendar}

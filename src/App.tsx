@@ -152,11 +152,15 @@ export function App() {
   return (
     <div className="relative min-h-screen text-slate-100 font-sans selection:bg-gold-500/25 selection:text-gold-200">
       {/* Global Full-Page Fixed Dark Blurred Cover Background Image */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#040711]" aria-hidden="true">
+      <div
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#040711] transform-gpu"
+        style={{ willChange: 'transform' }}
+        aria-hidden="true"
+      >
         <img
           src={`${import.meta.env.BASE_URL}couple-bg.jpg`}
           alt=""
-          className="w-full h-full object-cover object-[50%_35%] scale-105 blur-[7px] sm:blur-[8px] opacity-60"
+          className="w-full h-full object-cover object-[50%_35%] scale-105 blur-[5px] sm:blur-[8px] opacity-60 transform-gpu"
           decoding="async"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#040711]/46 via-[#060b18]/38 to-[#040711]/52" />

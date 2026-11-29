@@ -160,11 +160,38 @@ interface VineTrack {
   to: number;
   progress: number;
   length: number;
+  samples: Array<{ x: number; y: number }>;
 }
 
 interface RevealItem {
   element: Element;
   at: number;
+  grown: boolean;
+}
+
+const SPARK_SAMPLE_COUNT = 24;
+
+function sampleTrackPoints(pathEl: SVGPathElement, length: number): Array<{ x: number; y: number }> {
+  if (length <= 0) return [];
+  const samples: Array<{ x: number; y: number }> = new Array(SPARK_SAMPLE_COUNT + 1);
+  for (let i = 0; i <= SPARK_SAMPLE_COUNT; i++) {
+    const pt = pathEl.getPointAtLength((length * i) / SPARK_SAMPLE_COUNT);
+    samples[i] = { x: pt.x, y: pt.y };
+  }
+  return samples;
+}
+
+function interpolateTrackPoint(samples: Array<{ x: number; y: number }>, progress: number): { x: number; y: number } {
+  const maxIdx = samples.length - 1;
+  const scaled = Math.min(maxIdx, Math.max(0, progress * maxIdx));
+  const idx = Math.floor(scaled);
+  const frac = scaled - idx;
+  const a = samples[idx];
+  const b = samples[Math.min(maxIdx, idx + 1)];
+  return {
+    x: a.x + (b.x - a.x) * frac,
+    y: a.y + (b.y - a.y) * frac,
+  };
 }
 
 const AMBIENT_MOTES = [
@@ -201,6 +228,7 @@ export function OurStorySection({
 
     const svg = rootEl.querySelector<SVGSVGElement>('.memory-vine')!;
     const storyAndProgram = rootEl.querySelector<HTMLElement>('.story-and-program')!;
+    const memoryList = rootEl.querySelector<HTMLElement>('.memory-list');
     const header = rootEl.querySelector<HTMLElement>('.memory-heading')!;
     const cards = Array.from(rootEl.querySelectorAll<HTMLElement>('.memory-print'));
     const storySection = rootEl.querySelector<HTMLElement>('#story')!;
@@ -211,6 +239,7 @@ export function OurStorySection({
     const tailTarget = rootEl.querySelector<HTMLElement>('[data-vine-tail-target]') || storySection;
     const sparkGroup = svg.querySelector<SVGGElement>('.vine-spark');
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
     let paths: VineTrack[] = [];
     const drawn = new Map<SVGPathElement, number>();
@@ -219,9 +248,16 @@ export function OurStorySection({
     let targetTip = 0;
     let displayTip = 0;
     let rafId: number | null = null;
+    let measureRafId: number | null = null;
     let lastScrollY = window.scrollY;
     let swayAngle = 0;
     let swayVelocity = 0;
+    let svgDocTop = 0;
+    let cachedMaxScroll = 1;
+    let cachedViewportHeight = window.innerHeight;
+    let lastMeasuredWidth = 0;
+    let lastMeasuredHeight = 0;
+    let sparkActive = false;
 
     const seg = <T extends Element = Element>(id: string) => svg.querySelector<T>(`[data-seg="${id}"]`);
 
@@ -236,7 +272,7 @@ export function OurStorySection({
       layers.forEach((p) => {
         p.style.strokeDashoffset = String(DASH_LEN * (1 - progress));
       });
-      paths.push({ layers, primary, from, to, progress, length });
+      paths.push({ layers, primary, from, to, progress, length, samples: sampleTrackPoints(primary, length) });
       return primary;
     };
 
@@ -246,14 +282,14 @@ export function OurStorySection({
       const length = el.getTotalLength();
       const progress = drawn.get(el) ?? 0;
       el.style.strokeDashoffset = String(DASH_LEN * (1 - progress));
-      paths.push({ layers: [el], primary: el, from, to, progress, length });
+      paths.push({ layers: [el], primary: el, from, to, progress, length, samples: sampleTrackPoints(el, length) });
       return el;
     };
 
     const placeNode = (element: Element | null, px: number, py: number, angle: number, at: number) => {
       if (!element) return;
       element.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${angle.toFixed(1)})`);
-      reveals.push({ element, at });
+      reveals.push({ element, at, grown: element.classList.contains('is-grown') });
     };
 
     const safePoint = (pathEl: SVGPathElement | null, ratio: number) => {
@@ -316,7 +352,7 @@ export function OurStorySection({
 
       placeNode(seg(`${prefix}-clasp-${segIdx}`), ax, ay - 2, 0, ny + 76);
       placeNode(seg(`${prefix}-node-${segIdx}`), nx, ny, colorIdx % 2 ? 12 : -10, ny - 6);
-      reveals.push({ element: revealTarget, at: ny + 68 });
+      reveals.push({ element: revealTarget, at: ny + 68, grown: revealTarget.classList.contains('is-grown') });
     };
 
     function measure() {
@@ -482,7 +518,7 @@ export function OurStorySection({
           placeNode(seg(`program-leaf-a-${index}`), leafPt.x, leafPt.y, index % 2 ? -16 : 16, previousY + (jointY - previousY) * 0.62);
           placeNode(seg(`program-clasp-${index}`), ax, ay, 0, jointY + 24);
           placeNode(seg(`program-node-${index}`), railX, jointY, index % 2 ? 10 : -12, jointY - 4);
-          reveals.push({ element: ceremony, at: jointY + 12 });
+          reveals.push({ element: ceremony, at: jointY + 12, grown: ceremony.classList.contains('is-grown') });
           previousY = jointY;
         });
 
@@ -708,6 +744,12 @@ export function OurStorySection({
       placeNode(svg.querySelector('.vine-end'), hx, cleftY, 0, tipY - 8);
       placeNode(svg.querySelector('.vine-heart-glow'), hx, hy, 0, tipY - 8);
 
+      svgDocTop = bounds.top + window.scrollY;
+      cachedViewportHeight = window.innerHeight;
+      cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - cachedViewportHeight);
+      lastMeasuredWidth = rootEl.offsetWidth;
+      lastMeasuredHeight = rootEl.offsetHeight;
+
       syncTarget();
       if (media.matches) {
         displayTip = Infinity;
@@ -719,15 +761,15 @@ export function OurStorySection({
     }
 
     function syncTarget() {
-      const svgTop = svg.getBoundingClientRect().top;
       if (media.matches) {
         targetTip = Infinity;
         return;
       }
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const bottomWindow = window.innerHeight * 0.6;
-      const bottomRatio = Math.min(1, Math.max(0, (window.scrollY - (maxScroll - bottomWindow)) / bottomWindow));
-      const viewportLine = window.innerHeight * (0.82 + 0.18 * bottomRatio);
+      const scrollY = window.scrollY;
+      const svgTop = svgDocTop - scrollY;
+      const bottomWindow = cachedViewportHeight * 0.6;
+      const bottomRatio = Math.min(1, Math.max(0, (scrollY - (cachedMaxScroll - bottomWindow)) / bottomWindow));
+      const viewportLine = cachedViewportHeight * (0.82 + 0.18 * bottomRatio);
       targetTip = Math.max(36, viewportLine - svgTop);
     }
 
@@ -754,16 +796,24 @@ export function OurStorySection({
         }
       }
 
-      for (const { element, at } of reveals) {
-        element.classList.toggle('is-grown', displayTip >= at);
+      for (const item of reveals) {
+        const shouldGrow = displayTip >= item.at;
+        if (shouldGrow !== item.grown) {
+          item.grown = shouldGrow;
+          item.element.classList.toggle('is-grown', shouldGrow);
+        }
       }
 
       if (sparkGroup) {
-        if (!media.matches && activeTrack && activeTrack.length > 0) {
-          const pt = activeTrack.primary.getPointAtLength(activeTrack.length * activeTrack.progress);
+        if (!media.matches && activeTrack && activeTrack.samples.length > 0) {
+          const pt = interpolateTrackPoint(activeTrack.samples, activeTrack.progress);
           sparkGroup.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
-          sparkGroup.classList.add('is-active');
-        } else {
+          if (!sparkActive) {
+            sparkActive = true;
+            sparkGroup.classList.add('is-active');
+          }
+        } else if (sparkActive) {
+          sparkActive = false;
           sparkGroup.classList.remove('is-active');
         }
       }
@@ -776,22 +826,24 @@ export function OurStorySection({
       if (!media.matches) {
         const diff = targetTip - displayTip;
         if (Math.abs(diff) > 0.4) {
-          displayTip += diff * 0.16;
+          displayTip += diff * 0.22;
           needsAnotherFrame = true;
         } else if (diff !== 0) {
           displayTip = targetTip;
         }
 
-        const force = -swayAngle * 0.11;
-        swayVelocity = (swayVelocity + force) * 0.84;
-        swayAngle += swayVelocity;
-        if (Math.abs(swayAngle) > 0.015 || Math.abs(swayVelocity) > 0.015) {
-          rootEl.style.setProperty('--vine-sway', `${swayAngle.toFixed(3)}deg`);
-          needsAnotherFrame = true;
-        } else if (swayAngle !== 0) {
-          swayAngle = 0;
-          swayVelocity = 0;
-          rootEl.style.setProperty('--vine-sway', '0deg');
+        if (finePointer.matches && memoryList) {
+          const force = -swayAngle * 0.11;
+          swayVelocity = (swayVelocity + force) * 0.84;
+          swayAngle += swayVelocity;
+          if (Math.abs(swayAngle) > 0.015 || Math.abs(swayVelocity) > 0.015) {
+            memoryList.style.setProperty('--vine-sway', `${swayAngle.toFixed(3)}deg`);
+            needsAnotherFrame = true;
+          } else if (swayAngle !== 0) {
+            swayAngle = 0;
+            swayVelocity = 0;
+            memoryList.style.setProperty('--vine-sway', '0deg');
+          }
         }
       }
 
@@ -804,7 +856,7 @@ export function OurStorySection({
 
     function scheduleTick() {
       syncTarget();
-      if (!media.matches) {
+      if (!media.matches && finePointer.matches && memoryList) {
         const currentY = window.scrollY;
         const delta = currentY - lastScrollY;
         lastScrollY = currentY;
@@ -816,6 +868,18 @@ export function OurStorySection({
       if (rafId === null) {
         rafId = requestAnimationFrame(tick);
       }
+    }
+
+    function scheduleMeasure() {
+      if (measureRafId !== null) return;
+      measureRafId = requestAnimationFrame(() => {
+        measureRafId = null;
+        const w = rootEl.offsetWidth;
+        const h = rootEl.offsetHeight;
+        if (w !== lastMeasuredWidth || Math.abs(h - lastMeasuredHeight) >= 2) {
+          measure();
+        }
+      });
     }
 
     const hoverCleanup: Array<() => void> = [];
@@ -864,12 +928,9 @@ export function OurStorySection({
       onRefresh: measure,
     });
 
-    const resize = new ResizeObserver(measure);
+    const resize = new ResizeObserver(scheduleMeasure);
     resize.observe(rootEl);
-    resize.observe(header);
-    [...cards, storySection, program, ...ceremonies, ...lowerSections, ...galleryCards, tailTarget].forEach((element) =>
-      resize.observe(element)
-    );
+    resize.observe(storyAndProgram);
     media.addEventListener('change', measure);
 
     const visibility = new IntersectionObserver(
@@ -880,13 +941,14 @@ export function OurStorySection({
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (measureRafId !== null) cancelAnimationFrame(measureRafId);
       hoverCleanup.forEach((fn) => fn());
       trigger.kill();
       resize.disconnect();
       visibility.disconnect();
       media.removeEventListener('change', measure);
       rootEl.classList.remove('vine-active');
-      rootEl.style.removeProperty('--vine-sway');
+      memoryList?.style.removeProperty('--vine-sway');
       onStoryVisibilityChange(false);
     };
   }, [active, story, events, galleryCount, onStoryVisibilityChange]);

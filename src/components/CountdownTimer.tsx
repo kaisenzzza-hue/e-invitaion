@@ -48,11 +48,11 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) =>
   return (
     <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-4xl mx-auto text-center relative select-none overflow-hidden">
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,480px)] h-[min(90vw,480px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,480px)] h-[min(90vw,480px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       {/* Section Header */}
       <div className="text-center mb-10 sm:mb-14 relative z-10">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm backdrop-blur-sm">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm md:backdrop-blur-sm">
           <Clock className="w-3.5 h-3.5 text-gold-400" />
           <span>Wedding Countdown</span>
           <Sparkles className="w-3.5 h-3.5 text-gold-400" />
@@ -83,9 +83,9 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) =>
             key={unit.label}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.15 }}
             transition={{ delay: idx * 0.1, duration: 0.5 }}
-            className="flex flex-col items-center justify-center p-2.5 min-[380px]:p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/80 border border-gold-500/30 gold-border-glow shadow-2xl backdrop-blur-md transform transition-transform hover:-translate-y-1"
+            className="flex flex-col items-center justify-center p-2.5 min-[380px]:p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/90 md:bg-royal-950/80 border border-gold-500/30 gold-border-glow shadow-2xl md:backdrop-blur-md transform transition-transform hover:-translate-y-1"
           >
             <span className="text-xl min-[380px]:text-2xl sm:text-4xl md:text-5xl font-serif font-bold text-gold-gradient tabular-nums drop-shadow-md">
               {unit.value.toString().padStart(2, '0')}

@@ -14,11 +14,11 @@ export const GuestbookWall: React.FC<GuestbookWallProps> = ({ wishes }) => {
   return (
     <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-5xl mx-auto relative select-none overflow-hidden">
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       {/* Section Header */}
       <div className="text-center mb-10 sm:mb-16 relative z-10">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm backdrop-blur-sm">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm md:backdrop-blur-sm">
           <MessageSquare className="w-3.5 h-3.5 text-gold-400" />
           <span>Guestbook &amp; Wishes</span>
           <Sparkles className="w-3.5 h-3.5 text-gold-400" />
@@ -49,9 +49,9 @@ export const GuestbookWall: React.FC<GuestbookWallProps> = ({ wishes }) => {
             key={item.id || idx}
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            viewport={{ once: true, amount: 0.15 }}
             transition={{ delay: (idx % 6) * 0.08 }}
-            className="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/80 border border-gold-500/25 shadow-xl backdrop-blur-md flex flex-col justify-between group hover:border-gold-400/50 transition-all duration-300"
+            className="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/90 md:bg-royal-950/80 border border-gold-500/25 shadow-xl md:backdrop-blur-md flex flex-col justify-between group hover:border-gold-400/50 transition-all duration-300"
           >
             <div>
               <div className="flex items-center justify-between mb-3 text-gold-400/60">

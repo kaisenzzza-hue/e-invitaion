@@ -13,11 +13,11 @@ export const EventTimeline: React.FC<EventTimelineProps> = ({ events }) => {
       className="program-section py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-4xl mx-auto relative select-none overflow-hidden"
     >
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       {/* Section Header */}
       <div className="program-heading text-center mb-10 sm:mb-16 relative z-10">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm backdrop-blur-sm">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm md:backdrop-blur-sm">
           <Calendar className="w-3.5 h-3.5 text-gold-400" />
           <span>Program of Events</span>
           <Sparkles className="w-3.5 h-3.5 text-gold-400" />
@@ -52,7 +52,7 @@ export const EventTimeline: React.FC<EventTimelineProps> = ({ events }) => {
               <span className="program-joint" aria-hidden="true" />
 
               {/* Event Content Card connected to vine via side brass eyelet */}
-              <div className="program-card relative p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/75 hover:bg-royal-950/90 border border-gold-500/25 hover:border-gold-400/55 transition-all duration-300 shadow-xl backdrop-blur-md">
+              <div className="program-card relative p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-royal-950/90 md:bg-royal-950/75 hover:bg-royal-950/90 border border-gold-500/25 hover:border-gold-400/55 transition-all duration-300 shadow-xl md:backdrop-blur-md">
                 <span className="program-eyelet" aria-hidden="true" />
 
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">

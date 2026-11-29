@@ -18,11 +18,11 @@ export const GiftRegistryModal: React.FC<GiftRegistryModalProps> = ({ accounts }
   return (
     <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-4xl mx-auto text-center relative select-none overflow-hidden" id="gifts">
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       {/* Section Header */}
       <div className="text-center mb-10 sm:mb-16 relative z-10">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm backdrop-blur-sm">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm md:backdrop-blur-sm">
           <Gift className="w-3.5 h-3.5 text-gold-400" />
           <span>Wedding Blessing</span>
           <Sparkles className="w-3.5 h-3.5 text-gold-400" />
@@ -51,7 +51,7 @@ export const GiftRegistryModal: React.FC<GiftRegistryModalProps> = ({ accounts }
         {accounts.map((bank, index) => (
           <div
             key={index}
-            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-royal-950/80 border border-gold-500/25 gold-border-glow shadow-xl backdrop-blur-md flex flex-col items-center justify-between text-center transform transition-transform hover:-translate-y-1"
+            className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-royal-950/90 md:bg-royal-950/80 border border-gold-500/25 gold-border-glow shadow-xl md:backdrop-blur-md flex flex-col items-center justify-between text-center transform transition-transform hover:-translate-y-1"
           >
             <div className="w-full">
               <span className="inline-block px-3.5 py-1 rounded-xl bg-gold-500/15 border border-gold-400/30 text-gold-300 text-xs font-semibold mb-3">
@@ -63,6 +63,8 @@ export const GiftRegistryModal: React.FC<GiftRegistryModalProps> = ({ accounts }
                   <img
                     src={bank.qrCodeUrl}
                     alt={`${bank.bankName} QR Code`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain"
                   />
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

@@ -9,6 +9,7 @@ interface LocationCardProps {
 
 export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
   const [copied, setCopied] = useState(false);
+  const [mapInteractive, setMapInteractive] = useState(false);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(`${venue.khmerName || venue.name}, ${venue.khmerAddress || venue.address}`);
@@ -19,11 +20,11 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
   return (
     <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-4xl mx-auto relative select-none overflow-hidden">
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,500px)] h-[min(90vw,500px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       {/* Section Header */}
       <div className="text-center mb-10 sm:mb-16 relative z-10">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm backdrop-blur-sm">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm md:backdrop-blur-sm">
           <MapPin className="w-3.5 h-3.5 text-gold-400" />
           <span>Location &amp; Venue</span>
           <Sparkles className="w-3.5 h-3.5 text-gold-400" />
@@ -50,9 +51,9 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
       <motion.div
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, amount: 0.1 }}
         data-vine-anchor
-        className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/80 gold-border-glow shadow-2xl backdrop-blur-md relative z-10"
+        className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/90 md:bg-royal-950/80 gold-border-glow shadow-2xl md:backdrop-blur-md relative z-10"
       >
         <span className="vine-section-eyelet" aria-hidden="true" />
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-gold-500/20">
@@ -113,13 +114,30 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
         </div>
 
         {/* Embedded Map Visual / Placeholder Card */}
-        <div className="mt-6 relative h-56 sm:h-72 rounded-2xl overflow-hidden border border-gold-500/20 bg-slate-900 flex items-center justify-center group shadow-inner">
+        <div
+          className="mt-6 relative h-56 sm:h-72 rounded-2xl overflow-hidden border border-gold-500/20 bg-slate-900 flex items-center justify-center group shadow-inner"
+          onMouseLeave={() => setMapInteractive(false)}
+        >
           <iframe
             title="Venue Location"
-            className="w-full h-full border-0 filter contrast-[1.05] grayscale-[0.2]"
+            className={`w-full h-full border-0 filter contrast-[1.05] grayscale-[0.2] ${
+              mapInteractive ? 'pointer-events-auto' : 'pointer-events-none sm:pointer-events-auto'
+            }`}
             src="https://maps.google.com/maps?q=11.4789,104.9458&t=&z=14&ie=UTF8&iwloc=&output=embed"
             loading="lazy"
           />
+          {!mapInteractive && (
+            <button
+              type="button"
+              onClick={() => setMapInteractive(true)}
+              aria-label="Tap to interact with map"
+              className="sm:hidden absolute inset-0 flex items-end justify-center pb-3 bg-gradient-to-t from-slate-950/45 via-transparent to-transparent cursor-pointer"
+            >
+              <span className="px-3 py-1 rounded-full bg-slate-900/90 border border-gold-400/40 text-[11px] font-khmer text-gold-200 shadow-lg">
+                ចុចដើម្បីប្រើផែនទី • Tap to interact
+              </span>
+            </button>
+          )}
         </div>
       </motion.div>
     </section>

@@ -60,11 +60,11 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
   return (
     <section className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 max-w-2xl mx-auto relative select-none overflow-hidden" id="rsvp">
       {/* Background Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,480px)] h-[min(90vw,480px)] bg-gold-500/10 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(90vw,480px)] h-[min(90vw,480px)] bg-[radial-gradient(circle,rgba(218,167,100,0.14)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       {/* Section Header */}
       <div className="text-center mb-10 sm:mb-14 relative z-10">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm backdrop-blur-sm">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs tracking-widest uppercase mb-4 sm:mb-5 shadow-sm md:backdrop-blur-sm">
           <Heart className="w-3.5 h-3.5 text-gold-400 fill-gold-400/40" />
           <span>Wedding RSVP</span>
           <Sparkles className="w-3.5 h-3.5 text-gold-400" />
@@ -88,7 +88,7 @@ export const RSVPForm: React.FC<RSVPFormProps> = ({ initialGuestName, onSubmitte
         </p>
       </div>
 
-      <div data-vine-anchor className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/80 gold-border-glow shadow-2xl backdrop-blur-md relative z-10">
+      <div data-vine-anchor className="rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 bg-royal-950/90 md:bg-royal-950/80 gold-border-glow shadow-2xl md:backdrop-blur-md relative z-10">
         <span className="vine-section-eyelet" aria-hidden="true" />
         {submitted ? (
           <motion.div

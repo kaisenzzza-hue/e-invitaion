@@ -47,25 +47,29 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const currentFrameRef = useRef<number>(1);
+  const currentFloatRef = useRef<number>(1);
   const targetFrameRef = useRef<number>(1);
+  const velocityRef = useRef<number>(0);
   const isUnrolledRef = useRef<boolean>(false);
   const animFrameIdRef = useRef<number | null>(null);
+  const lerpRafRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const lastTouchTimeRef = useRef<number>(0);
 
   const { couple, event } = config;
 
-  // LOCK BODY SCROLLING & STOP LENIS WHILE ON PAGE 1 SO USER CANNOT SCROLL PAST IT
+  // LOCK ROOT SCROLLING & STOP LENIS WHILE ON PAGE 1 SO USER CANNOT SCROLL PAST IT
   useEffect(() => {
     onPageChange?.(activePage);
     if (activePage === 1) {
-      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflowY = 'hidden';
       stopLenis();
     } else {
-      document.body.style.overflow = 'auto';
+      document.documentElement.style.overflowY = '';
       startLenis();
     }
     return () => {
-      document.body.style.overflow = 'auto';
+      document.documentElement.style.overflowY = '';
       startLenis();
     };
   }, [activePage, onPageChange]);
@@ -159,7 +163,8 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const maxDpr = window.innerWidth < 768 ? 1.75 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
     if (rect.width > 0 && rect.height > 0) {
       const newWidth = Math.round(rect.width * dpr);
@@ -229,53 +234,94 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     };
   }, [handleResize, drawFrame]);
 
-  // CONTINUOUS LERP LOOP ON PAGE 1 FOR BUTTERY-SMOOTH WHEEL & TOUCH SCRUBBING
-  useEffect(() => {
-    if (activePage !== 1) return;
+  const stopLerp = useCallback(() => {
+    if (lerpRafRef.current !== null) {
+      cancelAnimationFrame(lerpRafRef.current);
+      lerpRafRef.current = null;
+    }
+  }, []);
 
-    let rafId: number;
-    let currentFloat = currentFrameRef.current;
+  // ON-DEMAND LERP + TOUCH MOMENTUM LOOP FOR BUTTERY WHEEL & TOUCH SCRUBBING
+  const scheduleLerp = useCallback(() => {
+    if (lerpRafRef.current !== null || activePage !== 1 || isAutoPlaying) return;
 
-    const loop = () => {
-      if (!isAutoPlaying) {
-        const diff = targetFrameRef.current - currentFloat;
-        if (Math.abs(diff) > 0.05) {
-          currentFloat += diff * 0.22;
-          const frameToDraw = Math.min(Math.max(Math.round(currentFloat), 1), TOTAL_FRAMES);
-          if (frameToDraw !== currentFrameRef.current) {
-            drawFrame(frameToDraw);
-          }
-        }
+    const stepLoop = () => {
+      lerpRafRef.current = null;
+      if (activePage !== 1 || isAutoPlaying) return;
+
+      // Apply touch flick inertia if coasting
+      if (Math.abs(velocityRef.current) > 0.02) {
+        targetFrameRef.current = Math.min(
+          Math.max(targetFrameRef.current + velocityRef.current, 1),
+          TOTAL_FRAMES
+        );
+        velocityRef.current *= 0.9;
+      } else {
+        velocityRef.current = 0;
       }
-      rafId = requestAnimationFrame(loop);
+
+      const diff = targetFrameRef.current - currentFloatRef.current;
+      if (Math.abs(diff) > 0.05) {
+        currentFloatRef.current += diff * 0.24;
+        const frameToDraw = Math.min(Math.max(Math.round(currentFloatRef.current), 1), TOTAL_FRAMES);
+        if (frameToDraw !== currentFrameRef.current) {
+          drawFrame(frameToDraw);
+        }
+        lerpRafRef.current = requestAnimationFrame(stepLoop);
+      } else if (Math.abs(velocityRef.current) > 0.02) {
+        lerpRafRef.current = requestAnimationFrame(stepLoop);
+      }
     };
 
-    rafId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(rafId);
+    lerpRafRef.current = requestAnimationFrame(stepLoop);
   }, [activePage, isAutoPlaying, drawFrame]);
+
+  useEffect(() => {
+    return () => {
+      stopLerp();
+      if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
+    };
+  }, [stopLerp]);
 
   // IN-PLACE WHEEL SCRUBBING (Locks Page 1 from scrolling away)
   const handleWheel = (e: React.WheelEvent) => {
     if (activePage !== 1 || isAutoPlaying || isTransitioning) return;
-    const delta = e.deltaY;
-    const step = Math.round(delta / 12);
+    velocityRef.current = 0;
+    const step = e.deltaY / 10;
     targetFrameRef.current = Math.min(Math.max(targetFrameRef.current + step, 1), TOTAL_FRAMES);
+    scheduleLerp();
   };
 
-  // IN-PLACE TOUCH SCRUBBING FOR MOBILE
+  // IN-PLACE TOUCH SCRUBBING WITH FLOAT ACCUMULATION & MOMENTUM FOR MOBILE
   const handleTouchStart = (e: React.TouchEvent) => {
     if (activePage !== 1 || isAutoPlaying || isTransitioning) return;
     touchStartYRef.current = e.touches[0].clientY;
+    lastTouchTimeRef.current = performance.now();
+    velocityRef.current = 0;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (activePage !== 1 || isAutoPlaying || isTransitioning || touchStartYRef.current === null) return;
     const currentY = e.touches[0].clientY;
+    const now = performance.now();
     const diff = touchStartYRef.current - currentY;
+    const dt = Math.max(1, now - lastTouchTimeRef.current);
     touchStartYRef.current = currentY;
+    lastTouchTimeRef.current = now;
 
-    const step = Math.round(diff / 6);
-    targetFrameRef.current = Math.min(Math.max(targetFrameRef.current + step, 1), TOTAL_FRAMES);
+    const frameDelta = diff / 3.8;
+    targetFrameRef.current = Math.min(Math.max(targetFrameRef.current + frameDelta, 1), TOTAL_FRAMES);
+    // Smooth EMA of flick velocity (frames per ~16ms tick)
+    const instVel = (frameDelta / dt) * 16;
+    velocityRef.current = velocityRef.current * 0.4 + Math.max(-8, Math.min(8, instVel)) * 0.6;
+    scheduleLerp();
+  };
+
+  const handleTouchEnd = () => {
+    touchStartYRef.current = null;
+    if (Math.abs(velocityRef.current) > 0.05) {
+      scheduleLerp();
+    }
   };
 
   // CLICK-TO-PLAY ON SCROLL
@@ -288,10 +334,13 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
 
     if (currentFrameRef.current >= TOTAL_FRAMES) {
       currentFrameRef.current = 1;
+      currentFloatRef.current = 1;
       targetFrameRef.current = 1;
       drawFrame(1);
     }
 
+    stopLerp();
+    velocityRef.current = 0;
     setIsAutoPlaying(true);
     if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
 
@@ -307,6 +356,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
 
         if (next <= TOTAL_FRAMES) {
           drawFrame(next);
+          currentFloatRef.current = next;
           targetFrameRef.current = next;
           animFrameIdRef.current = requestAnimationFrame(loop);
         } else {
@@ -402,12 +452,14 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             onWheel={handleWheel}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
-            className="fixed inset-0 z-50 w-full h-full min-h-[100dvh] overflow-hidden bg-transparent select-none flex flex-col justify-between"
+            onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchEnd}
+            className="fixed inset-0 z-50 w-full h-full min-h-[100dvh] overflow-hidden touch-none bg-transparent select-none flex flex-col justify-between"
           >
             {/* Background Ambience */}
             <div className="absolute inset-0 z-0 pointer-events-none">
               <div className="absolute inset-0 bg-gradient-to-b from-[#060911]/68 via-[#0b101d]/55 to-[#060a12]/72" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[800px] h-[520px] sm:h-[800px] bg-gradient-to-r from-gold-500/22 via-gold-400/12 to-transparent rounded-full blur-[140px]" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[800px] h-[520px] sm:h-[800px] bg-[radial-gradient(circle,rgba(218,167,100,0.22)_0%,rgba(218,167,100,0.08)_40%,transparent_70%)] rounded-full" />
               <div className="absolute top-6 left-6 w-12 sm:w-16 h-12 sm:h-16 border-t-2 border-l-2 border-gold-400/20 rounded-tl-xl" />
               <div className="absolute top-6 right-6 w-12 sm:w-16 h-12 sm:h-16 border-t-2 border-r-2 border-gold-400/20 rounded-tr-xl" />
             </div>
@@ -529,9 +581,13 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
                 onClick={handleScrollClick}
                 className="relative w-full max-w-[360px] sm:max-w-[420px] md:max-w-[460px] aspect-[728/930] max-h-[58dvh] sm:max-h-[64dvh] flex-shrink min-h-0 flex items-center justify-center cursor-pointer group"
               >
+                <div
+                  className="pointer-events-none absolute inset-4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.72)_0%,transparent_72%)]"
+                  aria-hidden="true"
+                />
                 <canvas
                   ref={canvasRef}
-                  className="w-full h-full max-w-full max-h-full object-contain filter drop-shadow-[0_20px_45px_rgba(0,0,0,0.9)] group-hover:brightness-105 transition-all"
+                  className="relative w-full h-full max-w-full max-h-full object-contain group-hover:brightness-105 transition-[filter]"
                 />
 
                 {loadedCount < 5 && (
@@ -601,7 +657,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
           duration: 0.95,
           ease: [0.65, 0, 0.35, 1],
         }}
-        className={`relative z-10 w-full min-h-screen min-h-[100dvh] flex flex-col justify-between overflow-hidden bg-transparent select-none px-0 py-0 sm:p-3 md:p-4 lg:p-6 ${
+        className={`relative z-10 w-full min-h-screen min-h-[100svh] flex flex-col justify-between overflow-hidden bg-transparent select-none px-0 py-0 sm:p-3 md:p-4 lg:p-6 ${
           activePage === 1 && !isTransitioning ? 'hidden' : 'flex'
         }`}
       >
@@ -609,7 +665,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
         <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/58 via-[#030925]/48 to-[#010414]/65 pointer-events-none z-0" />
 
         {/* Ambient Center Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[900px] h-[520px] sm:h-[900px] bg-gradient-to-r from-gold-500/18 via-gold-400/8 to-transparent rounded-full blur-[150px] pointer-events-none z-0" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[900px] h-[520px] sm:h-[900px] bg-[radial-gradient(circle,rgba(218,167,100,0.18)_0%,rgba(218,167,100,0.06)_42%,transparent_70%)] rounded-full pointer-events-none z-0" />
 
         {/* Full-Screen Luxury Rumdul Golden Arch & Flower Frame (Desktop / Tablet: page2.webp) */}
         <div
@@ -631,24 +687,28 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
           <img
             src={`${import.meta.env.BASE_URL}elements/gold-corner-tl.webp`}
             alt=""
-            className="absolute -top-1 -left-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 filter drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)]"
+            decoding="async"
+            className="absolute -top-1 -left-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95"
           />
           <img
             src={`${import.meta.env.BASE_URL}elements/gold-corner-tr.webp`}
             alt=""
-            className="absolute -top-1 -right-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 filter drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)]"
+            decoding="async"
+            className="absolute -top-1 -right-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95"
           />
 
           {/* Bottom-Left & Bottom-Right Rumdul Corner Vines (Mirrored) */}
           <img
             src={`${import.meta.env.BASE_URL}elements/gold-corner-tl.webp`}
             alt=""
-            className="absolute -bottom-1 -left-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 scale-y-[-1] filter drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)]"
+            decoding="async"
+            className="absolute -bottom-1 -left-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 scale-y-[-1]"
           />
           <img
             src={`${import.meta.env.BASE_URL}elements/gold-corner-tr.webp`}
             alt=""
-            className="absolute -bottom-1 -right-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 scale-y-[-1] filter drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)]"
+            decoding="async"
+            className="absolute -bottom-1 -right-1 w-24 min-[380px]:w-28 h-auto object-contain opacity-95 scale-y-[-1]"
           />
 
           {/* Top-Center Crown Rumdul Blossom */}
@@ -656,7 +716,8 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             <img
               src={`${import.meta.env.BASE_URL}elements/rumdul-crown-flower.webp`}
               alt="Rumdul Blossom"
-              className="w-20 min-[380px]:w-24 h-auto object-contain filter drop-shadow-[0_2px_14px_rgba(255,215,0,0.55)]"
+              decoding="async"
+              className="w-20 min-[380px]:w-24 h-auto object-contain"
             />
           </div>
         </div>
@@ -667,7 +728,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             <button
               onClick={onToggleMusic}
               aria-label="Toggle background music"
-              className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/75 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white backdrop-blur-sm cursor-pointer shadow-md"
+              className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/90 md:bg-slate-900/75 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white md:backdrop-blur-sm cursor-pointer shadow-md"
             >
               {isPlayingMusic ? (
                 <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-400 animate-pulse" />
@@ -679,7 +740,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             <button
               onClick={onToggleFlowerRain}
               aria-label="Toggle Rumdul flower rain"
-              className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border bg-slate-900/75 backdrop-blur-sm transition-all shadow-md cursor-pointer ${
+              className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border bg-slate-900/90 md:bg-slate-900/75 md:backdrop-blur-sm transition-all shadow-md cursor-pointer ${
                 isFlowerRainActive
                   ? 'border-gold-400/60 text-gold-300'
                   : 'border-slate-700/60 text-slate-500 hover:text-gold-300 hover:border-gold-400/40'
@@ -700,7 +761,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/75 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white text-xs font-khmer backdrop-blur-sm cursor-pointer shadow-md"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/90 md:bg-slate-900/75 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white text-xs font-khmer md:backdrop-blur-sm cursor-pointer shadow-md"
             >
               <Globe className="w-3.5 h-3.5 text-gold-400" />
               <span className="font-medium">{lang === 'kh' ? 'ខ្មែរ / EN' : 'EN / ខ្មែរ'}</span>
@@ -708,7 +769,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
 
             <button
               onClick={() => setIsMenuOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/75 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white text-xs font-khmer backdrop-blur-sm cursor-pointer shadow-md"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-full border border-gold-400/50 hover:border-gold-300 bg-slate-900/90 md:bg-slate-900/75 hover:bg-gold-500/20 active:scale-95 transition-all text-gold-300 hover:text-white text-xs font-khmer md:backdrop-blur-sm cursor-pointer shadow-md"
               aria-label="Open menu"
             >
               <Menu className="w-3.5 h-3.5 text-gold-400" />

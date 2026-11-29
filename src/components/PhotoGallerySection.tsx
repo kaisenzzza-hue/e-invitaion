@@ -36,7 +36,7 @@ export function PhotoGallerySection({ gallery }: { gallery: GalleryItem[] }) {
             <span className="gallery-window">
               <img src={item.url} alt={item.title || item.khmerTitle || 'Wedding photo'} loading="lazy" decoding="async" />
             </span>
-            <img className="gallery-ornament" src={frameUrl} alt="" width="1254" height="1254" />
+            <img className="gallery-ornament" src={frameUrl} alt="" width="1254" height="1254" decoding="async" />
           </span>
           {item.khmerTitle && <span lang="km" className="gallery-km font-moulpali">{item.khmerTitle}</span>}
           {item.title && <span className="gallery-en">{item.title}</span>}
