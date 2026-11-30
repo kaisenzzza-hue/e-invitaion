@@ -766,10 +766,10 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             <motion.div
               animate={{ rotate: [-2, 2, -2], y: [0, -2, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-8 min-[380px]:w-9 flex items-center justify-center my-0.5"
+              className="w-14 min-[380px]:w-16 flex items-center justify-center my-0.5"
             >
               <img
-                src={`${import.meta.env.BASE_URL}elements/wedding-rings.png`}
+                src={`${import.meta.env.BASE_URL}elements/floating-rings-pair.webp`}
                 alt="Wedding Rings"
                 decoding="async"
                 className="w-full h-auto object-contain"
@@ -800,10 +800,10 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             <motion.div
               animate={{ rotate: [-2, 2, -2], y: [0, -3, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative w-12 md:w-16 lg:w-20 flex-shrink-0 flex items-center justify-center -mt-3"
+              className="relative w-16 md:w-20 lg:w-24 flex-shrink-0 flex items-center justify-center -mt-3"
             >
               <img
-                src={`${import.meta.env.BASE_URL}elements/wedding-rings.png`}
+                src={`${import.meta.env.BASE_URL}elements/floating-rings-pair.webp`}
                 alt="Wedding Rings"
                 className="w-full h-auto object-contain filter drop-shadow-[0_0_15px_rgba(255,215,0,0.6)]"
               />

@@ -31,7 +31,11 @@ export const invitationData: InvitationConfig = {
       hall: "Grand Celebration Hall",
       address: "Sangkat Ta Khmau, Ta Khmau Municipality, Kandal Province",
       khmerAddress: "សង្កាត់តាខ្មៅ ក្រុងតាខ្មៅ ខេត្តកណ្តាល",
-      googleMapsUrl: "https://maps.google.com/?q=ទីបញ្ជាការដ្ឋានអង្គរក្ស+ទួលក្រសាំង+តាខ្មៅ",
+      googleMapsUrl: "https://maps.google.com/?q=11.495417,105.654639",
+      coordinates: {
+        lat: 11.495417,
+        lng: 105.654639,
+      },
     },
   },
   audio: {

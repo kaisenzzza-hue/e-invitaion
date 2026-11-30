@@ -18,6 +18,10 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const mapCoords = venue.coordinates
+    ? `${venue.coordinates.lat},${venue.coordinates.lng}`
+    : '11.495417,105.654639';
+
   return (
     <section className="py-12 sm:py-16 md:py-20 pl-4 pr-7 sm:px-8 max-w-4xl mx-auto relative select-none">
       {/* Background Ambient Glow */}
@@ -127,7 +131,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
             className={`w-full h-full border-0 filter contrast-[1.05] grayscale-[0.2] ${
               mapInteractive ? 'pointer-events-auto' : 'pointer-events-none sm:pointer-events-auto'
             }`}
-            src="https://maps.google.com/maps?q=11.4789,104.9458&t=&z=14&ie=UTF8&iwloc=&output=embed"
+            src={`https://maps.google.com/maps?q=${mapCoords}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
             loading="lazy"
           />
           {!mapInteractive && (

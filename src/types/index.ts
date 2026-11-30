@@ -78,6 +78,10 @@ export interface InvitationConfig {
       address: string;
       khmerAddress: string;
       googleMapsUrl: string;
+      coordinates?: {
+        lat: number;
+        lng: number;
+      };
     };
   };
   audio: {
