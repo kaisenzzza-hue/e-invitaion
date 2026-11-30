@@ -25,10 +25,10 @@ export const ScrollCanvasSequence: React.FC<ScrollCanvasSequenceProps> = ({
   const [isPlayingAuto, setIsPlayingAuto] = useState<boolean>(false);
   const [currentFrameDisplay, setCurrentFrameDisplay] = useState<number>(1);
 
-  // Format frame number to 3 digits (e.g., scroll-001.png)
+  // Format frame number to 3 digits (e.g., scroll-001.webp)
   const getFrameUrl = (index: number) => {
     const padded = index.toString().padStart(3, '0');
-    return `${framePrefix}${padded}.png`;
+    return `${framePrefix}${padded}.webp`;
   };
 
   // Draw image on canvas maintaining aspect ratio and centering

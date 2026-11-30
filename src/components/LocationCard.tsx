@@ -3,12 +3,14 @@ import { motion } from 'framer-motion';
 import { MapPin, Navigation, Copy, Check, ExternalLink, Sparkles, Heart } from 'lucide-react';
 import { InvitationConfig } from '../types';
 import { KhmerCardOrnaments } from './KhmerCardOrnaments';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface LocationCardProps {
   venue: InvitationConfig['event']['venue'];
 }
 
 export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
+  const { lang } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [mapInteractive, setMapInteractive] = useState(false);
 
@@ -18,9 +20,9 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const mapCoords = venue.coordinates
+  const mapQuery = venue.coordinates
     ? `${venue.coordinates.lat},${venue.coordinates.lng}`
-    : '11.495417,105.654639';
+    : encodeURIComponent(venue.address);
 
   return (
     <section className="py-12 sm:py-16 md:py-20 pl-4 pr-7 sm:px-8 max-w-4xl mx-auto relative select-none">
@@ -38,7 +40,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
         </div>
 
         <h2 className="font-moulpali text-2xl min-[380px]:text-3xl sm:text-4xl md:text-[42px] text-gold-gradient tracking-normal leading-relaxed sm:leading-loose pt-1 pb-2 mb-2 sm:mb-4 drop-shadow">
-          ទីតាំងកម្មវិធីមង្គលការ
+          {lang === 'kh' ? 'ទីតាំងកម្មវិធីមង្គលការ' : 'Wedding Venue'}
         </h2>
         <p className="font-script text-2xl sm:text-3xl md:text-4xl text-gold-300 font-normal tracking-wide pt-1 pb-1">
           Celebration Venue &amp; Directions
@@ -51,7 +53,9 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
         </div>
 
         <p className="font-khmer-serif italic text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed mt-2">
-          យើងខ្ញុំរង់ចាំទទួលស្វាគមន៍វត្តមានដ៏ខ្ពង់ខ្ពស់របស់លោកអ្នកដោយក្តីសោមនស្សរីករាយ
+          {lang === 'kh'
+            ? 'យើងខ្ញុំរង់ចាំទទួលស្វាគមន៍វត្តមានដ៏ខ្ពង់ខ្ពស់របស់លោកអ្នកដោយក្តីសោមនស្សរីករាយ'
+            : 'We look forward to warmly welcoming you to celebrate our special day together.'}
         </p>
       </div>
 
@@ -131,7 +135,7 @@ export const LocationCard: React.FC<LocationCardProps> = ({ venue }) => {
             className={`w-full h-full border-0 filter contrast-[1.05] grayscale-[0.2] ${
               mapInteractive ? 'pointer-events-auto' : 'pointer-events-none sm:pointer-events-auto'
             }`}
-            src={`https://maps.google.com/maps?q=${mapCoords}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
+            src={`https://maps.google.com/maps?q=${mapQuery}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
             loading="lazy"
           />
           {!mapInteractive && (

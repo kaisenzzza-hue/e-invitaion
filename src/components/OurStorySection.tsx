@@ -10,7 +10,7 @@ const flowerBud = import.meta.env.BASE_URL + 'flowers/rumdul-3.png';
 
 const PATH_SCALE = 1000;
 const DASH_LEN = 1005;
-const LOWER_SECTIONS = ['location', 'rsvp', 'gifts', 'guestbook'] as const;
+const LOWER_SECTIONS = ['location', 'details', 'rsvp', 'gifts', 'guestbook'] as const;
 
 interface StoryProps {
   story: StoryMilestone[];
@@ -700,10 +700,11 @@ export function OurStorySection({
         y = exitY;
       }
 
-      // 4c. RSVP, Gifts, Guestbook
-      connectLowerSection('rsvp', 1);
-      connectLowerSection('gifts', 2);
-      connectLowerSection('guestbook', 3);
+      // 4c. Guest Guide/Dress Code, RSVP, Gifts, Guestbook
+      connectLowerSection('details', 1);
+      connectLowerSection('rsvp', 2);
+      connectLowerSection('gifts', 3);
+      connectLowerSection('guestbook', 4);
 
       // 5. Final tail curving into Footer and drawing a large botanical Heart around the couple block
       const heartAnchor = rootEl.querySelector<HTMLElement>('[data-vine-heart-anchor]');

@@ -2,12 +2,14 @@ import React from 'react';
 import { Clock, MapPin, Sparkles, Calendar, Heart, Sun, MoonStar } from 'lucide-react';
 import { TimelineEvent } from '../types';
 import { KhmerCardOrnaments } from './KhmerCardOrnaments';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface EventTimelineProps {
   events: TimelineEvent[];
 }
 
 export const EventTimeline: React.FC<EventTimelineProps> = ({ events }) => {
+  const { lang } = useLanguage();
   return (
     <section
       id="timeline"
@@ -27,7 +29,7 @@ export const EventTimeline: React.FC<EventTimelineProps> = ({ events }) => {
         </div>
 
         <h2 className="font-moulpali text-2xl min-[380px]:text-3xl sm:text-4xl md:text-[42px] text-gold-gradient tracking-normal leading-relaxed sm:leading-loose pt-1 pb-2 mb-2 sm:mb-4 drop-shadow">
-          កម្មវិធីសិរីមង្គល
+          {lang === 'kh' ? 'កម្មវិធីសិរីមង្គល' : 'Wedding Program'}
         </h2>
         <p className="font-script text-2xl sm:text-3xl md:text-4xl text-gold-300 font-normal tracking-wide pt-1 pb-1">
           Wedding Schedule &amp; Program
@@ -40,7 +42,9 @@ export const EventTimeline: React.FC<EventTimelineProps> = ({ events }) => {
         </div>
 
         <p className="font-khmer-serif italic text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed mt-2">
-          សូមគោរពអញ្ជើញចូលរួមតាមពេលវេលា និងកម្មវិធីដូចខាងក្រោម
+          {lang === 'kh'
+            ? 'សូមគោរពអញ្ជើញចូលរួមតាមពេលវេលា និងកម្មវិធីដូចខាងក្រោម'
+            : 'Please join us throughout the day according to the ceremony schedule below.'}
         </p>
       </div>
 

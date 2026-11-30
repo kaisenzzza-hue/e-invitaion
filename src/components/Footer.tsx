@@ -1,7 +1,9 @@
-import React from 'react';
-import { Calendar, ChevronUp, Heart } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calendar, ChevronUp, Heart, Download, Share2, Check } from 'lucide-react';
 import { InvitationConfig } from '../types';
 import { scrollTo } from '../lib/smoothScroll';
+import { downloadWeddingIcs, getGoogleCalendarUrl } from '../lib/calendar';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const diamondDividerUrl = import.meta.env.BASE_URL + 'elements/gold-diamond-divider-line.webp';
 
@@ -11,17 +13,30 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ config }) => {
   const { couple, event } = config;
+  const { lang } = useLanguage();
+  const [shared, setShared] = useState(false);
 
-  const handleAddToCalendar = () => {
-    // Generate Google Calendar Link
-    const startTime = "20270515T100000Z";
-    const endTime = "20270515T160000Z";
-    const title = encodeURIComponent(`${couple.groom.name} & ${couple.bride.name} Wedding`);
-    const details = encodeURIComponent(`We are thrilled to celebrate our wedding day with you at ${event.venue.name}.`);
-    const location = encodeURIComponent(`${event.venue.name}, ${event.venue.address}`);
-    
-    const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startTime}/${endTime}&details=${details}&location=${location}`;
-    window.open(googleCalendarUrl, '_blank');
+  const handleAddToGoogleCalendar = () => {
+    window.open(getGoogleCalendarUrl(config), '_blank', 'noopener,noreferrer');
+  };
+
+  const handleShareInvite = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}`;
+    const shareTitle = `${couple.groom.name} & ${couple.bride.name} Wedding`;
+    const shareText = `${event.khmerTitle} — ${event.khmerDate} (${event.venue.khmerName})`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        return;
+      } catch {
+        // User cancelled or share unavailable; fallback to copy
+      }
+    }
+
+    navigator.clipboard.writeText(shareUrl);
+    setShared(true);
+    setTimeout(() => setShared(false), 2500);
   };
 
   const scrollToTop = () => {
@@ -41,15 +56,38 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
           className="w-60 sm:w-80 max-w-[82vw] h-auto mx-auto opacity-80 pointer-events-none"
         />
 
-        <div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
           <button
-            onClick={handleAddToCalendar}
-            className="khmer-calendar-btn inline-flex items-center gap-2.5 px-6 py-3 sm:px-7 sm:py-3.5 rounded-full text-gold-100 text-xs sm:text-sm font-serif cursor-pointer"
+            onClick={handleAddToGoogleCalendar}
+            className="khmer-calendar-btn inline-flex items-center gap-2 px-5 py-3 rounded-full text-gold-100 text-xs sm:text-sm font-serif cursor-pointer"
           >
-            <span className="text-[9px] leading-none text-[#e7bd74]/85" aria-hidden="true">◆</span>
             <Calendar className="w-4 h-4 text-[#e7bd74]" />
-            <span>បន្ថែមទៅប្រតិទិន • Add to Google Calendar</span>
-            <span className="text-[9px] leading-none text-[#e7bd74]/85" aria-hidden="true">◆</span>
+            <span>{lang === 'kh' ? 'Google Calendar' : 'Add to Google Calendar'}</span>
+          </button>
+
+          <button
+            onClick={() => downloadWeddingIcs(config)}
+            className="khmer-calendar-btn inline-flex items-center gap-2 px-5 py-3 rounded-full text-gold-100 text-xs sm:text-sm font-serif cursor-pointer"
+          >
+            <Download className="w-4 h-4 text-[#e7bd74]" />
+            <span>{lang === 'kh' ? 'Apple / Outlook (.ics)' : 'Download .ICS'}</span>
+          </button>
+
+          <button
+            onClick={handleShareInvite}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#e7bd74]/40 bg-royal-950/75 text-gold-200 hover:border-[#f4d58d] hover:text-white text-xs sm:text-sm font-serif transition-all cursor-pointer"
+          >
+            {shared ? (
+              <>
+                <Check className="w-4 h-4 text-emerald-400" />
+                <span>{lang === 'kh' ? 'បានចម្លងតំណ!' : 'Link Copied!'}</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="w-4 h-4 text-[#e7bd74]" />
+                <span>{lang === 'kh' ? 'ចែករំលែកធៀបការ' : 'Share Invitation'}</span>
+              </>
+            )}
           </button>
         </div>
 
@@ -59,7 +97,7 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
           className="relative mx-auto w-full max-w-[340px] sm:max-w-[540px] pt-24 pb-16 px-8 sm:pt-28 sm:pb-20 sm:px-20 bg-[radial-gradient(ellipse_at_center,rgba(231,189,116,0.09)_0%,transparent_66%)]"
         >
           <div className="space-y-2 sm:space-y-2.5">
-            {/* Khmer Couple Names (extra line-height & padding preserves Moulpali top vowel marks) */}
+            {/* Khmer Couple Names */}
             <h3 className="font-moulpali text-base min-[380px]:text-lg sm:text-2xl text-gold-gradient tracking-normal leading-[2.1] pt-2 pb-1 drop-shadow">
               {couple.groom.khmerName} 💍 {couple.bride.khmerName}
             </h3>
@@ -74,9 +112,11 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
               Forever &amp; Always
             </p>
 
-            {/* Polite Khmer message */}
+            {/* Polite message */}
             <p className="font-khmer text-[11px] sm:text-xs text-slate-300 max-w-[195px] sm:max-w-[270px] mx-auto leading-relaxed pt-0.5">
-              សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមាន និងពាក្យជូនពរដ៏វិសេសវិសាលរបស់លោកអ្នក!
+              {lang === 'kh'
+                ? 'សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមាន និងពាក្យជូនពរដ៏វិសេសវិសាលរបស់លោកអ្នក!'
+                : 'Thank you from the bottom of our hearts for your presence, love, and warm blessings!'}
             </p>
           </div>
 
@@ -92,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({ config }) => {
           onClick={scrollToTop}
           className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#e7bd74]/30 bg-royal-950/60 text-xs text-gold-200/80 hover:text-gold-100 hover:border-[#f4d58d]/70 hover:bg-royal-900/70 transition-all cursor-pointer font-serif"
         >
-          <span>Back to Top / ឡើងទៅលើវិញ</span>
+          <span>{lang === 'kh' ? 'ឡើងទៅលើវិញ • Back to Top' : 'Back to Top'}</span>
           <ChevronUp className="w-4 h-4 text-[#e7bd74]" />
         </button>
       </div>

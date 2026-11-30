@@ -35,11 +35,38 @@ export interface BankAccount {
   qrCodeUrl?: string;
 }
 
+export interface DressCodeSwatch {
+  name: string;
+  khmerName: string;
+  hex: string;
+}
+
+export interface DressCodeConfig {
+  title: string;
+  khmerTitle: string;
+  morningAttire: string;
+  khmerMorningAttire: string;
+  eveningAttire: string;
+  khmerEveningAttire: string;
+  palette: DressCodeSwatch[];
+}
+
+export interface CoordinatorContact {
+  name: string;
+  khmerName: string;
+  role: string;
+  khmerRole: string;
+  phone: string;
+  telegramUsername?: string;
+}
+
 export interface RSVPSubmission {
   id?: string;
   guestName: string;
   attending: 'yes' | 'no';
   guestCount: number;
+  sessions?: 'morning' | 'evening' | 'both';
+  dietaryNotes?: string;
   phone?: string;
   wishes?: string;
   submittedAt: string;
@@ -77,6 +104,8 @@ export interface InvitationConfig {
       hall?: string;
       address: string;
       khmerAddress: string;
+      arrivalNote?: string;
+      khmerArrivalNote?: string;
       googleMapsUrl: string;
       coordinates?: {
         lat: number;
@@ -92,5 +121,7 @@ export interface InvitationConfig {
   gallery: GalleryItem[];
   story: StoryMilestone[];
   timeline: TimelineEvent[];
+  dressCode?: DressCodeConfig;
+  coordinators?: CoordinatorContact[];
   banking: BankAccount[];
 }

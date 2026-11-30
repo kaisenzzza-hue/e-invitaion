@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Sparkles, Heart } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface CountdownTimerProps {
   targetDate: Date;
@@ -14,6 +15,7 @@ interface TimeLeft {
 }
 
 export const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) => {
+  const { lang } = useLanguage();
   const calculateTimeLeft = (): TimeLeft => {
     const diff = targetDate.getTime() - new Date().getTime();
     if (diff <= 0) {
@@ -59,7 +61,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) =>
         </div>
 
         <h2 className="font-moulpali text-2xl min-[380px]:text-3xl sm:text-4xl md:text-[42px] text-gold-gradient tracking-normal leading-relaxed sm:leading-loose pt-1 pb-2 mb-2 sm:mb-4 drop-shadow">
-          រាប់ថយក្រោយ
+          {lang === 'kh' ? 'រាប់ថយក្រោយ' : 'Counting Down'}
         </h2>
         <p className="font-script text-2xl sm:text-3xl md:text-4xl text-gold-300 font-normal tracking-wide pt-1 pb-1">
           Until We Say "I Do"
@@ -72,7 +74,9 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate }) =>
         </div>
 
         <p className="font-khmer-serif italic text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed mt-2">
-          រាប់ថយក្រោយឆ្ពោះទៅកាន់ថ្ងៃពិសេស និងវេលាសិរីមង្គលដ៏ពិសិដ្ឋនៃជីវិត
+          {lang === 'kh'
+            ? 'រាប់ថយក្រោយឆ្ពោះទៅកាន់ថ្ងៃពិសេស និងវេលាសិរីមង្គលដ៏ពិសិដ្ឋនៃជីវិត'
+            : 'Counting down the moments until we celebrate our sacred day together'}
         </p>
       </div>
 

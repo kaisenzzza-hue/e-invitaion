@@ -28,7 +28,7 @@ export const ScrollModal: React.FC<ScrollModalProps> = ({
 
   const getFrameUrl = (index: number) => {
     const padded = index.toString().padStart(3, '0');
-    return `${FRAME_PREFIX}${padded}.png`;
+    return `${FRAME_PREFIX}${padded}.webp`;
   };
 
   const drawFrame = useCallback((index: number) => {

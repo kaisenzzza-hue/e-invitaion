@@ -2,15 +2,19 @@ import { useState, useEffect, useRef } from 'react';
 import { invitationData } from './data/invitationData';
 import { ScrollFirstScreen } from './components/ScrollFirstScreen';
 import { CountdownTimer } from './components/CountdownTimer';
+import { FamilyBlessing } from './components/FamilyBlessing';
 import { OurStorySection } from './components/OurStorySection';
 import { LocationCard } from './components/LocationCard';
 import { PhotoGallerySection } from './components/PhotoGallerySection';
+import { DressCodeAndLogistics } from './components/DressCodeAndLogistics';
 import { RSVPForm } from './components/RSVPForm';
 import { GiftRegistryModal } from './components/GiftRegistryModal';
 import { GuestbookWall } from './components/GuestbookWall';
 import { Footer } from './components/Footer';
 import { AudioPlayer } from './components/AudioPlayer';
 import { RumdulRain } from './components/RumdulRain';
+import { InviteLinkBuilderModal } from './components/InviteLinkBuilderModal';
+import { LanguageProvider } from './i18n/LanguageContext';
 import { rsvpService } from './services/rsvpService';
 import { RSVPSubmission } from './types';
 import { initSmoothScroll, destroySmoothScroll, stopLenis, scrollTo } from './lib/smoothScroll';
@@ -63,14 +67,21 @@ function extractGuestNameFromUrl(): string {
   return formatGuestName(slug.split('/')[0]);
 }
 
+function shouldOpenBuilderFromUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.get('builder') === '1' || params.get('share') === '1';
+}
+
 export function App() {
   const [isPlayingMusic, setIsPlayingMusic] = useState<boolean>(false);
   const [isFlowerRainActive, setIsFlowerRainActive] = useState<boolean>(true);
   const [storyInView, setStoryInView] = useState(false);
   const [activePage, setActivePage] = useState<1 | 2>(1);
   const [isScrolledPastHero, setIsScrolledPastHero] = useState<boolean>(false);
+  const [isLinkBuilderOpen, setIsLinkBuilderOpen] = useState<boolean>(() => shouldOpenBuilderFromUrl());
   const [guestName] = useState<string>(() => extractGuestNameFromUrl());
-  const [wishesList, setWishesList] = useState<RSVPSubmission[]>([]);
+  const [wishesList, setWishesList] = useState<RSVPSubmission[]>(() => rsvpService.getAll());
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -92,8 +103,13 @@ export function App() {
     initSmoothScroll();
     stopLenis(); // Remain stopped while on Page 1
 
-    // 2. Load wishes
-    setWishesList(rsvpService.getAll());
+    // 2. Load local & remote wishes (if webhook configured)
+    let cancelled = false;
+    rsvpService.fetchRemoteWishes().then((remoteWishes) => {
+      if (!cancelled) {
+        setWishesList(remoteWishes);
+      }
+    });
 
     // 3. Initialize background music
     const audio = new Audio(invitationData.audio.url);
@@ -115,6 +131,7 @@ export function App() {
     window.addEventListener('click', enableAudioOnInteraction, { once: true });
 
     return () => {
+      cancelled = true;
       audio.pause();
       audioRef.current = null;
       window.removeEventListener('click', enableAudioOnInteraction);
@@ -149,110 +166,128 @@ export function App() {
     setWishesList((prev) => [newSubmission, ...prev]);
   };
 
+  const handleRefreshWishes = async () => {
+    const latest = await rsvpService.fetchRemoteWishes();
+    setWishesList(latest);
+  };
+
   return (
-    <div className="relative min-h-screen text-slate-100 font-sans selection:bg-gold-500/25 selection:text-gold-200">
-      {/* Global Full-Page Fixed Dark Blurred Cover Background Image */}
-      <div
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#040711] transform-gpu"
-        style={{ willChange: 'transform' }}
-        aria-hidden="true"
-      >
-        <img
-          src={`${import.meta.env.BASE_URL}couple-bg.jpg`}
-          alt=""
-          className="w-full h-full object-cover object-[50%_35%] scale-105 blur-[5px] sm:blur-[8px] opacity-60 transform-gpu"
-          decoding="async"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#040711]/46 via-[#060b18]/38 to-[#040711]/52" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_28%,rgba(3,6,14,0.48)_100%)]" />
-      </div>
-
-      {isFlowerRainActive && !storyInView && (
-        <RumdulRain
-          isFixed
-          distribution="even"
-          className="z-20 opacity-80"
-        />
-      )}
-
-      {/* 1. CINEMATIC PARALLAX SHOWCASE:
-          - Screen 1 (Moul Pali Scroll unrolls as you scroll or tap)
-          - Parallax Transition (Scroll recedes with depth while Screen 2 glides up)
-          - Screen 2 (Ruos Sovanra 💍 OUCH NISA, 4 Date Cards, Lunar Calendar & Venue)
-      */}
-      <ScrollFirstScreen
-        config={invitationData}
-        isPlayingMusic={isPlayingMusic}
-        onToggleMusic={handleToggleMusic}
-        onScrollDown={handleScrollDown}
-        guestName={guestName}
-        isFlowerRainActive={isFlowerRainActive}
-        onToggleFlowerRain={handleToggleFlowerRain}
-        onPageChange={setActivePage}
-      />
-
-      {/* 2. EVENT DETAILS & CELEBRATION PROGRAM (Hidden while on Page 1 so nothing bleeds behind the intro screen) */}
-      <main className={`relative z-10 space-y-4 ${activePage === 1 ? 'hidden' : 'block'}`}>
-        <OurStorySection
-          story={invitationData.story}
-          events={invitationData.timeline}
-          galleryCount={invitationData.gallery.length}
-          active={activePage === 2}
-          onStoryVisibilityChange={setStoryInView}
-          afterTimeline={
-            <>
-              {/* Location & Directions */}
-              <div id="location" className="vine-connected-section" data-vine-section="location">
-                <LocationCard venue={invitationData.event.venue} />
-              </div>
-
-              {/* Pre-Wedding Photo Gallery */}
-              <div className="vine-connected-section" data-vine-section="gallery">
-                <PhotoGallerySection gallery={invitationData.gallery} />
-              </div>
-
-              {/* RSVP Form */}
-              <div className="vine-connected-section" data-vine-section="rsvp">
-                <RSVPForm
-                  initialGuestName={guestName}
-                  onSubmitted={handleRSVPSubmitted}
-                />
-              </div>
-
-              {/* Gift Registry / Bank Accounts */}
-              <div className="vine-connected-section" data-vine-section="gifts">
-                <GiftRegistryModal accounts={invitationData.banking} />
-              </div>
-
-              {/* Wishes & Blessings Wall */}
-              <div className="vine-connected-section" data-vine-section="guestbook">
-                <GuestbookWall wishes={wishesList} />
-              </div>
-
-              {/* Footer */}
-              <div className="vine-connected-footer" data-vine-tail-target>
-                <Footer config={invitationData} />
-              </div>
-            </>
-          }
+    <LanguageProvider>
+      <div className="relative min-h-screen text-slate-100 font-sans selection:bg-gold-500/25 selection:text-gold-200">
+        {/* Global Full-Page Fixed Dark Blurred Cover Background Image */}
+        <div
+          className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#040711] transform-gpu"
+          style={{ willChange: 'transform' }}
+          aria-hidden="true"
         >
-          <div id="countdown">
-            <CountdownTimer targetDate={invitationData.event.targetDate} />
-          </div>
-        </OurStorySection>
-      </main>
+          <img
+            src={`${import.meta.env.BASE_URL}couple-bg.jpg`}
+            alt=""
+            className="w-full h-full object-cover object-[50%_35%] scale-105 blur-[5px] sm:blur-[8px] opacity-60 transform-gpu"
+            decoding="async"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#040711]/46 via-[#060b18]/38 to-[#040711]/52" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_28%,rgba(3,6,14,0.48)_100%)]" />
+        </div>
 
-      {/* Floating Bottom-Right Controls (Music & Flower Rain) - Hidden on Page 1 & mobile Page 2 hero to avoid overlap */}
-      {activePage === 2 && (
-        <AudioPlayer
-          isPlaying={isPlayingMusic}
-          onToggle={handleToggleMusic}
+        {isFlowerRainActive && !storyInView && (
+          <RumdulRain
+            isFixed
+            distribution="even"
+            className="z-20 opacity-80"
+          />
+        )}
+
+        {/* 1. CINEMATIC PARALLAX SHOWCASE */}
+        <ScrollFirstScreen
+          config={invitationData}
+          isPlayingMusic={isPlayingMusic}
+          onToggleMusic={handleToggleMusic}
+          onScrollDown={handleScrollDown}
+          guestName={guestName}
           isFlowerRainActive={isFlowerRainActive}
           onToggleFlowerRain={handleToggleFlowerRain}
-          showOnMobile={isScrolledPastHero}
+          onPageChange={setActivePage}
+          onOpenLinkBuilder={() => setIsLinkBuilderOpen(true)}
         />
-      )}
-    </div>
+
+        {/* 2. EVENT DETAILS & CELEBRATION PROGRAM */}
+        <main className={`relative z-10 space-y-4 ${activePage === 1 ? 'hidden' : 'block'}`}>
+          <OurStorySection
+            story={invitationData.story}
+            events={invitationData.timeline}
+            galleryCount={invitationData.gallery.length}
+            active={activePage === 2}
+            onStoryVisibilityChange={setStoryInView}
+            afterTimeline={
+              <>
+                {/* Location & Directions */}
+                <div id="location" className="vine-connected-section" data-vine-section="location">
+                  <LocationCard venue={invitationData.event.venue} />
+                </div>
+
+                {/* Pre-Wedding Photo Gallery */}
+                <div className="vine-connected-section" data-vine-section="gallery">
+                  <PhotoGallerySection gallery={invitationData.gallery} />
+                </div>
+
+                {/* Dress Code, Arrival & Family Coordinators */}
+                <div className="vine-connected-section" data-vine-section="details">
+                  <DressCodeAndLogistics config={invitationData} />
+                </div>
+
+                {/* RSVP Form */}
+                <div className="vine-connected-section" data-vine-section="rsvp">
+                  <RSVPForm
+                    initialGuestName={guestName}
+                    config={invitationData}
+                    onSubmitted={handleRSVPSubmitted}
+                  />
+                </div>
+
+                {/* Gift Registry / Bank Accounts */}
+                <div className="vine-connected-section" data-vine-section="gifts">
+                  <GiftRegistryModal accounts={invitationData.banking} />
+                </div>
+
+                {/* Wishes & Blessings Wall */}
+                <div className="vine-connected-section" data-vine-section="guestbook">
+                  <GuestbookWall wishes={wishesList} onRefresh={handleRefreshWishes} />
+                </div>
+
+                {/* Footer */}
+                <div className="vine-connected-footer" data-vine-tail-target>
+                  <Footer config={invitationData} />
+                </div>
+              </>
+            }
+          >
+            <div id="countdown">
+              <FamilyBlessing couple={invitationData.couple} />
+              <CountdownTimer targetDate={invitationData.event.targetDate} />
+            </div>
+          </OurStorySection>
+        </main>
+
+        {/* Floating Bottom-Right Controls (Music & Flower Rain) */}
+        {activePage === 2 && (
+          <AudioPlayer
+            isPlaying={isPlayingMusic}
+            onToggle={handleToggleMusic}
+            isFlowerRainActive={isFlowerRainActive}
+            onToggleFlowerRain={handleToggleFlowerRain}
+            showOnMobile={isScrolledPastHero}
+          />
+        )}
+
+        {/* Host Tool: Personalized Guest Invite Link Generator */}
+        <InviteLinkBuilderModal
+          isOpen={isLinkBuilderOpen}
+          onClose={() => setIsLinkBuilderOpen(false)}
+          config={invitationData}
+        />
+      </div>
+    </LanguageProvider>
   );
 }
 

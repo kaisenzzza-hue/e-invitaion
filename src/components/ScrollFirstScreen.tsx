@@ -4,6 +4,7 @@ import { Volume2, VolumeX, Menu, Globe, ChevronDown, X, Sparkles, MapPin, Map as
 import { InvitationConfig } from '../types';
 import { RumdulRain } from './RumdulRain';
 import { stopLenis, startLenis, scrollTo } from '../lib/smoothScroll';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface ScrollFirstScreenProps {
   config: InvitationConfig;
@@ -14,6 +15,7 @@ interface ScrollFirstScreenProps {
   isFlowerRainActive: boolean;
   onToggleFlowerRain: () => void;
   onPageChange?: (page: 1 | 2) => void;
+  onOpenLinkBuilder?: () => void;
 }
 
 const TOTAL_FRAMES = 193;
@@ -35,8 +37,9 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
   isFlowerRainActive,
   onToggleFlowerRain,
   onPageChange,
+  onOpenLinkBuilder,
 }) => {
-  const [lang, setLang] = useState<'kh' | 'en'>('kh');
+  const { lang, toggleLanguage } = useLanguage();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activePage, setActivePage] = useState<1 | 2>(1);
   const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
@@ -74,13 +77,9 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     };
   }, [activePage, onPageChange]);
 
-  const toggleLanguage = () => {
-    setLang((prev) => (prev === 'kh' ? 'en' : 'kh'));
-  };
-
   const getFrameUrl = (index: number) => {
     const padded = index.toString().padStart(3, '0');
-    return `${FRAME_PREFIX}${padded}.png`;
+    return `${FRAME_PREFIX}${padded}.webp`;
   };
 
   const drawFrame = useCallback((index: number) => {
@@ -424,8 +423,17 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
     { label: lang === 'kh' ? 'កម្មវិធីមង្គលការ' : 'Schedule', href: '#timeline' },
     { label: lang === 'kh' ? 'ទីតាំងកម្មវិធី' : 'Location', href: '#location' },
     { label: lang === 'kh' ? 'រូបថតអនុស្សាវរីយ៍' : 'Photo Gallery', href: '#gallery' },
+    { label: lang === 'kh' ? 'សម្លៀកបំពាក់ & ទំនាក់ទំនង' : 'Dress Code & Contacts', href: '#details' },
     { label: lang === 'kh' ? 'ឆ្លើយតបការចូលរួម (RSVP)' : 'RSVP', href: '#rsvp' },
     { label: lang === 'kh' ? 'ចងដៃជូនពរ' : 'Gift Registry', href: '#gifts' },
+    ...(onOpenLinkBuilder
+      ? [
+          {
+            label: lang === 'kh' ? '🔗 បង្កើតតំណអញ្ជើញភ្ញៀវ' : '🔗 Create Guest Link',
+            action: onOpenLinkBuilder,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -866,7 +874,7 @@ export const ScrollFirstScreen: React.FC<ScrollFirstScreenProps> = ({
             <div className="inline-flex items-center gap-1.5 sm:gap-2 drop-shadow">
               <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-gold-400 flex-shrink-0" />
               <span className="font-moulpali font-normal text-[11px] min-[380px]:text-xs sm:text-sm md:text-base">
-                {lang === 'kh' ? 'ទីបញ្ជាការដ្ឋានអង្គរក្ស ទួលក្រសាំង' : event.venue.name}
+                {lang === 'kh' ? event.venue.khmerName : event.venue.name}
               </span>
             </div>
             <span className="text-gold-500/60 hidden sm:inline">|</span>
