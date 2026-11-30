@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { invitationData } from './data/invitationData';
 import { ScrollFirstScreen } from './components/ScrollFirstScreen';
 import { CountdownTimer } from './components/CountdownTimer';
-import { FamilyBlessing } from './components/FamilyBlessing';
 import { OurStorySection } from './components/OurStorySection';
 import { LocationCard } from './components/LocationCard';
 import { PhotoGallerySection } from './components/PhotoGallerySection';
@@ -263,7 +262,6 @@ export function App() {
             }
           >
             <div id="countdown">
-              <FamilyBlessing couple={invitationData.couple} />
               <CountdownTimer targetDate={invitationData.event.targetDate} />
             </div>
           </OurStorySection>
